@@ -1,11 +1,9 @@
-# Crossroads — style demo
+# Crossroads V2
 
-Playable demo of Crossroads in six art styles (Pixel, Blocks, Sunny, Diorama, Neon, Paper).
-Play: https://ariakawa.github.io/crossroads-styles/
+The standalone Pixel V2 edition of Crossroads. Drop land, connect roads, and grow a woodland village through four seasons.
 
-This repo also hosts the shop demo clips (`assets/shop-demos/`) used by https://ariakawa.github.io/crossroads/.
-Built output only; source lives elsewhere.
+[Play Crossroads V2](https://ariakawa.github.io/crossroads-v2/) · [Play Rat City](https://ariakawa.github.io/crossroads-v2/rat-city/)
 
-## RAT CITY
+The game is a static GitHub Pages site served from the root of `main`. To play locally, run `python3 -m http.server 8000` in the repository root and open `http://localhost:8000/`.
 
-Build your city on the right. Tap the troop portrait to hire in Manual, slide to Auto to keep hiring your selected troop, or let Mega Auto choose when to spend and when to save. Fight across the toll bridge and bring down the Rat King’s banner. [Play RAT CITY](https://ariakawa.github.io/crossroads-styles/rat-city/)
+The split starts from the published Pixel V2 build at `74b5559` in `AriaKawa/crossroads-styles`. Both Pages sites use the same browser origin and the existing local save format.
