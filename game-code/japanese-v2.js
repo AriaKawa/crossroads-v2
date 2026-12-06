@@ -2,7 +2,7 @@
 // so the Pixel V2 ground, roads, lighting and seasons stay underneath.
 const KEY = "crossroads-v2-variant";
 const root = new URL("../hibit-art/japanese/", import.meta.url);
-const REVISION = "kawara-4";
+const REVISION = "kawara-5";
 let loading;
 let frames;
 let enabled = false;
