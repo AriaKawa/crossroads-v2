@@ -1,5 +1,6 @@
 import {loadArtSheet} from "./load-art-sheet.js";
 import {addition, additionUrl} from "./pixel-additions.js?v=matte-buck-1";
+import {japaneseBrushUrl} from "./japanese-v2.js?v=1";
 // Resolve each Pixel V2 slot against the same seasonal catalog used by the pack builder.
 const packRoot = new URL("../hibit-art/seasons/", import.meta.url);
 let loading;
@@ -103,6 +104,8 @@ export function pixelExtra(key, season, base) {
 
 export function pixelBrushUrl(key, fallback) {
   if (!current || !uiSeason) return fallback;
+  const japanese = japaneseBrushUrl(key, uiSeason);
+  if (japanese) return japanese;
   const added = additionUrl(key, uiSeason);
   if (added) return added;
   const rect = catalog.slots[key]?.[uiSeason];
@@ -110,6 +113,10 @@ export function pixelBrushUrl(key, fallback) {
   const id = uiSeason + "/" + key;
   if (!brushUrls.has(id)) brushUrls.set(id, crop(key, uiSeason, rect).toDataURL());
   return brushUrls.get(id);
+}
+
+export function resetPixelBrushes() {
+  uiSeason = undefined;
 }
 
 export function updatePixelBrushes(season, baseUrl, refreshImages) {
