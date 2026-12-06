@@ -15,6 +15,7 @@ html[data-look=hibit] #app #overlay.clear {
               linear-gradient(180deg,#101c1996,transparent 21%,transparent 80%,#13211d40);
 }
 html[data-look=hibit] #app #overlay .title-sheet {
+  animation:none;
   background:none; border:0; border-image:none; box-shadow:none;
   width:min(440px,90vw); max-width:100%; text-align:left;
 }
