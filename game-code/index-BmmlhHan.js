@@ -1,3 +1,4 @@
+import { createOakPainter } from "./season-oak.js?v=native-oak-3";
 import "./ivory-upgrades.js?v=one-click-upgrades-1";
 import {loadRatVillageArt, ratVillageView, drawPondTrout} from "./rat-village-art.js?v=1";
 import {createBattlefield, approachLength, roadProjection, drawCityKing, loadCityKing, paintBattleSky} from "./rat-landscape.js?v=offscreen-recruits-1";
@@ -4410,50 +4411,13 @@ function shouldPaintVillage(now){
 function Hd(e){const t=Math.max(0,e-Ld),i=Math.min(50,t);if(Ld=e,Br){Br.frame(e,Math.min(200,t)),requestAnimationFrame(Hd);return}const n=we;if(Dt)n.phase==="play"&&n.active.serial!==Id&&(Id=n.active.serial,Ms=0),n.phase==="play"&&Ms<Ju*.45&&Ms+i>=Ju*.45&&ly(n),Ms+=i,Ku+=i,n.phase==="play"&&Ms>Ju&&Pa(n),Ku>HC&&cy(n)&&(Ku=0),n.phase==="fair"&&y1(n,"continue"),(n.phase==="over"||n.blocked)&&(we=Ph(),Ve=is(),mr()),Ac(we,i*1.6);else if(Ge==="play"){if(Et.dir&&n.phase==="play"&&(Et.das+=i,Et.das>=O.das)){for(Et.arr+=i;Et.arr>=O.arr;)if(Et.arr-=O.arr,!Wr(n,Et.dir)){Et.arr=0;break}}vn()!=="diorama"&&Of(),Ac(n,Ff()?0:i),n.mode!=="classic"&&n.seasonClock>O.seasonMs*.6&&n.treasury<va(n)&&Er("levy",`The levy of <b>${nt(va(n))}</b> is due at cycle end. Short? Click <b>Sell land</b> on a full row, or the crown seizes your best land.`,6500);const o=n.grid.findIndex(s=>s.some(Boolean));if(!n.sandbox&&o>=0&&o<4&&!Q.muted&&!Q.music&&Xe.danger(),n.phase==="fair"){Ge="fair",Oi.hidden=!0,vt.armedDeed=null,Et.dir=0,n.softDrop=!1;const s=n;setTimeout(()=>{we===s&&s.phase==="fair"&&Ge==="fair"&&gi("fair")},1100)}n.phase==="over"&&(vt.armedDeed=null,Dh(),Qt(),Et.dir=0,n.softDrop=!1,Oi.hidden=!0,vt.hoverCell=null,vt.hoverRow=null,vt.valueView=!1,Ve.look={zoom:1,offX:0,offY:0},Ve.popups.length=0,Ve.particles.length=0,Ve.shake=0,Ve.defeat={elapsed:0,frozenTime:e,full:n.overReason==="full"},i_.textContent=n.overReason==="full"?"The clearing is full. Life is fading from your towns.":"The crown has seized the last deed.",gi("defeat"))}if(Ge==="defeat"&&Ve.defeat){Ve.defeat.elapsed+=i;const o=Ve.defeat.full?vt.reduced?F3:U3:1400;Ve.defeat.elapsed>=o&&(Nh=e,gi("over"))}const r=we,a=!Dt&&(r.harvest||r.blocked||Ge==="fair"||Ge==="found"||Ge==="defeat"||Ge==="over");Ve.cam+=((a?1:0)-Ve.cam)*Math.min(1,i*(vt.reduced?1:Ve.defeat?.full?.0175:.0035)),Math.abs((a?1:0)-Ve.cam)<.002&&(Ve.cam=a?1:0),Ve.defeat?.full&&Ve.defeat.elapsed>=(vt.reduced?30:uf)&&(Ve.cam=1),Ve.cam<.02&&(Ve.look={zoom:1,offX:0,offY:0}),document.body.classList.toggle("wide",Ve.cam>.5),iP(e);const updateHud=!ii()||Ge!==pixelHudScreen||Ge==="play"&&e-pixelHudAt>=80;
 if(updateHud){$C(ii()&&pixelHudScreen===Ge?Math.min(100,e-pixelHudAt):i);pixelHudAt=e;pixelHudScreen=Ge}else y0();
 Ve.defeat?Xe.endMusic():(Mc-=i,Dt||we.sandbox||we.phase!=="play"?kc=0:Mc<=0&&(kc=I3(we),Mc=250),Xe.tickMusic(i,we.season-1,a0(r0(we)).night,kc)),shouldPaintVillage(e)&&(Tt=fC(BC,we,Ei,Ve,vt,e,i)),Ge==="pause"&&(at.style.setProperty("--field-cx",`${Tt.bx+Tt.bw/2}px`),at.style.setProperty("--field-cy",`${Tt.by+Tt.bh/2}px`)),nP(),updateHud&&g_(),document.body.classList.toggle("sandbox",!!we.sandbox&&!Dt),zr.hidden=!we.sandbox||Dt||Ge!=="play",di(zr.querySelector('[data-action="sandbox-pause"]'),we.sandboxPaused?"Resume":"Pause"),requestAnimationFrame(Hd)}mr();const Sc=document.querySelector("#boot-loader");
-// Crop at native image resolution. Only the single visible portrait is scaled on screen.
-function createOakPainter(loader) {
-  const preview = loader?.querySelector("#oak-frames");
-  const canvas = loader?.querySelector(".oak-portrait canvas");
-  const ctx = canvas?.getContext("2d");
-  if (!preview || !ctx) return () => {};
-
-  let source;
-  let percent = 0;
-  function draw() {
-    if (!source || !loader.isConnected) return;
-    const cell = source.naturalWidth / 11;
-    const x = (percent % 11) * cell;
-    const y = Math.floor(percent / 11) * cell;
-    ctx.drawImage(source, x, y, cell, cell, 0, 0, canvas.width, canvas.height);
-  }
-
-  async function prepare(image) {
-    try {
-      await image.decode();
-    } catch {
-      return; // The inline poster and any already decoded frames remain visible.
-    }
-    if (source && source.naturalWidth >= image.naturalWidth) return;
-    source = image;
-    draw(); // Progress can advance while an image is decoding.
-  }
-
-  prepare(preview);
-  const detail = new Image();
-  detail.src = preview.dataset.detail;
-  prepare(detail);
-  return value => {
-    percent = value;
-    draw();
-  };
-}
-const drawOakProgress = createOakPainter(Sc);
+let drawOakProgress = createOakPainter(Sc);
 function paintBootProgress(percent) {
   if (!Sc) return;
-  drawOakProgress(percent);
+  drawOakProgress?.(percent);
   Sc.style.setProperty("--loaded", percent + "%");
   document.getElementById("boot-progress").setAttribute("aria-valuenow", String(percent));
   document.getElementById("boot-percent").textContent = percent + "%";
 }
 function rP(fraction) { paintBootProgress(Math.min(99, Math.round(fraction * 99))); }
-async function aP(){if(await wt.initialize(),wt.enabled){const t=new URL(location.href).searchParams.get("purchase");if(t==="returned"||t==="cancelled"){await wt.returned(t==="cancelled");const i=new URL(location.href);i.searchParams.delete("purchase"),history.replaceState(null,"",i)}wt.canEquip(Q.artStyle)||(Q.artStyle=Tn.find(i=>wt.canEquip(i))??Ta)}const e=p0();await Promise.all([Yc(e,rP),Q3(),e==="hibit"?D2():void 0]),b0=!0}aP().then(()=>{x0(),gi("title");const e=new URLSearchParams(location.search);(e.get("mode")??document.body.dataset.startMode)==="rat-city"?u_():e.get("village")==="reference"&&ua("tycoon",!1,!0),document.fonts?.ready.then(()=>_i()),requestAnimationFrame(t=>{Ld=t,Hd(t),paintBootProgress(100),requestAnimationFrame(()=>{document.body.classList.remove("booting"),Sc?.classList.add("finished"),setTimeout(()=>Sc?.remove(),Q.reduced?0:400)})})}).catch(e=>{console.error(e),$e("#boot-status")&&($e("#boot-status").textContent="The town could not finish loading. Check your connection and try again."),$e("#boot-retry")&&($e("#boot-retry").hidden=!1)});const Bi=document.createElement("div");Bi.id="tree-tooltip";Bi.className="tree-tooltip";Bi.setAttribute("role","tooltip");Bi.hidden=!0;document.body.append(Bi);let $o=null;function Ea(){$o?.removeAttribute("aria-describedby"),$o=null,Bi.hidden=!0}function oP(e){if(e.dataset.treeTip==="upgrade"&&matchMedia("(pointer: coarse)").matches){Ea();return}const t=e.dataset.treeTip==="block"?hi.find(o=>o.id===e.dataset.id):hn.find(o=>o.id===e.dataset.id);if(!t)return;Ea(),$o=e,e.setAttribute("aria-describedby",Bi.id);const i=typeof t.requires=="string"?[hi.find(o=>o.id===t.requires).name]:(t.requires??[]).map(o=>hn.find(s=>s.id===o).name);Bi.textContent=`${t.name} — ${t.text}${t.cost?` • ${nt(t.cost)} coins`:""}${i.length?` • Requires ${i.join(" + ")}`:""}`,Bi.hidden=!1;const n=e.getBoundingClientRect(),r=Bi.offsetWidth,a=Bi.offsetHeight;Bi.style.left=`${Math.max(8,Math.min(innerWidth-r-8,n.left+n.width/2-r/2))}px`,Bi.style.top=`${Math.max(8,n.top>a+16?n.top-a-8:Math.min(innerHeight-a-8,n.bottom+8))}px`}for(const e of["pointerover","focusin"])document.addEventListener(e,t=>{const i=t.target.closest("[data-tree-tip]");i?oP(i):Ea()});for(const e of["pointerout","focusout"])document.addEventListener(e,t=>{const i=t.target.closest("[data-tree-tip]");i===$o&&i&&!i.contains(t.relatedTarget)&&Ea()});document.addEventListener("scroll",Ea,!0);document.addEventListener("keydown",e=>{e.key==="Escape"&&Ea()});new MutationObserver(()=>{$o&&!$o.isConnected&&Ea()}).observe(at,{childList:!0});
+async function aP(){if(await wt.initialize(),wt.enabled){const t=new URL(location.href).searchParams.get("purchase");if(t==="returned"||t==="cancelled"){await wt.returned(t==="cancelled");const i=new URL(location.href);i.searchParams.delete("purchase"),history.replaceState(null,"",i)}wt.canEquip(Q.artStyle)||(Q.artStyle=Tn.find(i=>wt.canEquip(i))??Ta)}const e=p0();await Promise.all([Yc(e,rP),Q3(),e==="hibit"?D2():void 0]),b0=!0}aP().then(()=>{x0(),gi("title");const e=new URLSearchParams(location.search);(e.get("mode")??document.body.dataset.startMode)==="rat-city"?u_():e.get("village")==="reference"&&ua("tycoon",!1,!0),document.fonts?.ready.then(()=>_i()),requestAnimationFrame(t=>{Ld=t,Hd(t),paintBootProgress(100),requestAnimationFrame(()=>{document.body.classList.remove("booting"),Sc?.classList.add("finished"),setTimeout(()=>{Sc?.remove();Sc?.replaceChildren();drawOakProgress=null},Q.reduced?0:400)})})}).catch(e=>{console.error(e),$e("#boot-status")&&($e("#boot-status").textContent="The town could not finish loading. Check your connection and try again."),$e("#boot-retry")&&($e("#boot-retry").hidden=!1)});const Bi=document.createElement("div");Bi.id="tree-tooltip";Bi.className="tree-tooltip";Bi.setAttribute("role","tooltip");Bi.hidden=!0;document.body.append(Bi);let $o=null;function Ea(){$o?.removeAttribute("aria-describedby"),$o=null,Bi.hidden=!0}function oP(e){if(e.dataset.treeTip==="upgrade"&&matchMedia("(pointer: coarse)").matches){Ea();return}const t=e.dataset.treeTip==="block"?hi.find(o=>o.id===e.dataset.id):hn.find(o=>o.id===e.dataset.id);if(!t)return;Ea(),$o=e,e.setAttribute("aria-describedby",Bi.id);const i=typeof t.requires=="string"?[hi.find(o=>o.id===t.requires).name]:(t.requires??[]).map(o=>hn.find(s=>s.id===o).name);Bi.textContent=`${t.name} — ${t.text}${t.cost?` • ${nt(t.cost)} coins`:""}${i.length?` • Requires ${i.join(" + ")}`:""}`,Bi.hidden=!1;const n=e.getBoundingClientRect(),r=Bi.offsetWidth,a=Bi.offsetHeight;Bi.style.left=`${Math.max(8,Math.min(innerWidth-r-8,n.left+n.width/2-r/2))}px`,Bi.style.top=`${Math.max(8,n.top>a+16?n.top-a-8:Math.min(innerHeight-a-8,n.bottom+8))}px`}for(const e of["pointerover","focusin"])document.addEventListener(e,t=>{const i=t.target.closest("[data-tree-tip]");i?oP(i):Ea()});for(const e of["pointerout","focusout"])document.addEventListener(e,t=>{const i=t.target.closest("[data-tree-tip]");i===$o&&i&&!i.contains(t.relatedTarget)&&Ea()});document.addEventListener("scroll",Ea,!0);document.addEventListener("keydown",e=>{e.key==="Escape"&&Ea()});new MutationObserver(()=>{$o&&!$o.isConnected&&Ea()}).observe(at,{childList:!0});
