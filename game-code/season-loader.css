@@ -1,0 +1,97 @@
+body.booting {
+  margin: 0;
+  overflow: hidden;
+  background: #271c17;
+}
+body.booting > :not(#boot-loader):not(script):not(style) {
+  visibility: hidden !important;
+}
+html body #boot-loader.season-loader {
+  --loaded: 0%;
+  --oak-x: 0%;
+  --oak-y: 0%;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  box-sizing: border-box;
+  background: radial-gradient(ellipse, transparent 35%, #100b0877),
+    #30221b url("../hibit-art/loading/walnut.webp") center / auto clamp(80px, 11vw, 160px) repeat;
+  color: #f5f0df;
+  text-align: center;
+  transition: opacity .35s ease;
+}
+#boot-loader.finished { opacity: 0; pointer-events: none; }
+.season-loader .oak-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(28px, 9vw, 180px);
+}
+.season-loader .oak-ring {
+  position: relative;
+  flex: none;
+  width: min(31vw, 61vh, 610px);
+  aspect-ratio: 1;
+  border: 3px solid #37251a;
+  border-radius: 50%;
+  background: conic-gradient(#e8bd6a 0 var(--loaded), #5e4533 var(--loaded) 100%);
+  box-shadow: 0 0 0 1px #846441, 0 5px 10px #100b08aa, inset 0 0 0 2px #261b14;
+}
+.season-loader .oak-ring::before, .season-loader .oak-ring::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.season-loader .oak-ring::before {
+  inset: 0;
+  background: repeating-conic-gradient(#241b16 0deg .6deg, transparent .6deg 7.5deg);
+}
+.season-loader .oak-ring::after {
+  inset: 3.8%;
+  box-shadow: 0 0 0 2px #251b15;
+  background: url("../hibit-art/loading/oak-progress.webp") var(--oak-x) var(--oak-y) / 1100% 1000% no-repeat,
+    #314132 url("../hibit-art/loading/spring.webp") center / cover;
+}
+.season-loader .oak-copy { position: relative; text-align: center; }
+.season-loader h1 {
+  margin: 0;
+  color: #f5f0df;
+  font: italic 800 clamp(46px, 7.8vw, 150px)/1.03 Fraunces, Georgia, serif;
+  letter-spacing: -.055em;
+  text-shadow: 0 2px 10px #06130f70;
+}
+.season-loader #boot-percent {
+  display: block;
+  margin-top: .6em;
+  font: bold clamp(22px, 2.8vw, 54px)/1 Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  color: #edd99c;
+}
+.season-loader .oak-status { position: absolute; top: 100%; width: 100%; font: 14px/1.4 system-ui, sans-serif; }
+.season-loader #boot-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.season-loader .oak-status:has(#boot-retry:not([hidden])) #boot-status {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: .6em 0;
+  clip-path: none;
+}
+.season-loader #boot-retry { cursor: pointer; padding: .4em 1em; font: inherit; color: #251b15; background: #e8bd77; border: 1px solid #7f603f; border-radius: 4px; }
+@media (max-aspect-ratio: 1/1) {
+  .season-loader .oak-layout { flex-direction: column; gap: 5vh; }
+  .season-loader .oak-ring { width: min(64vw, 42vh); }
+  .season-loader h1 { font-size: clamp(42px, 12vw, 100px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #boot-loader.season-loader { transition: none; }
+}
