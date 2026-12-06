@@ -259,19 +259,19 @@ html[data-look=hibit] :where(body:not([data-screen=fair])) #app #overlay .sheet 
   background:var(--amber-plank)!important; color:#2b271d!important;
 }
 html[data-look=hibit] :where(body:not([data-screen=fair])) #app #overlay .sheet button:disabled {opacity:.63;filter:saturate(.55)}
-html[data-look=hibit] #app #overlay .title-sheet:not(.mode-sheet) .actions {align-items:stretch;width:min(260px,100%);gap:7px}
-html[data-look=hibit] #app #overlay .title-sheet:not(.mode-sheet) .actions .btn {
+html[data-look=hibit] #app #overlay .sheet.title-sheet .actions {align-items:stretch;width:min(260px,100%);gap:7px}
+html[data-look=hibit] #app #overlay .sheet.title-sheet .actions .btn {
   width:100%;padding:4px 14px 5px 8px;min-height:44px;gap:10px;font-size:17px;letter-spacing:0;
   background:none!important;box-shadow:none!important;color:var(--menu-paper)!important;
   text-shadow:0 1px 2px #09170ed9,0 2px 5px #09170e80!important;
 }
-html[data-look=hibit] #app #overlay .title-sheet:not(.mode-sheet) .actions .btn.primary {
+html[data-look=hibit] #app #overlay .sheet.title-sheet .actions .btn.primary {
   font-size:21px;color:#ffdcaa!important;
 }
-html[data-look=hibit] #app #overlay .title-sheet:not(.mode-sheet) .actions .btn:is(:hover,:focus-visible) {
+html[data-look=hibit] #app #overlay .sheet.title-sheet .actions .btn:is(:hover,:focus-visible) {
   color:#fff3d8!important;text-decoration:underline!important;text-underline-offset:.24em;
 }
-html[data-look=hibit] #app #overlay .title-sheet:not(.mode-sheet) .actions .btn:focus-visible {outline:none!important}
+html[data-look=hibit] #app #overlay .sheet.title-sheet .actions .btn:focus-visible {outline:none!important}
 html[data-look=hibit] #app #overlay .title-sheet:not(.mode-sheet) .btn::before {
   content:"";position:static;width:37px;height:36px;flex:none;display:block;
   background:var(--menu-emblem) no-repeat center/contain;image-rendering:pixelated;
@@ -282,10 +282,14 @@ html[data-look=hibit] #app #overlay [data-action=guild] {--menu-emblem:url("../h
 html[data-look=hibit] #app #overlay [data-action=shop] {--menu-emblem:url("../hibit-art/scene/market.png?v=roofs-1")}
 html[data-look=hibit] #app #overlay [data-action=leaderboard] {--menu-emblem:url("../hibit-art/scene/wizard.png")}
 html[data-look=hibit] #app #overlay [data-action=settings] {--menu-emblem:url("../hibit-art/scene/roadwright.png?v=woodcraft-3")}
-html[data-look=hibit] #app #overlay .mode-sheet .actions {align-items:stretch;gap:5px}
-html[data-look=hibit] #app #overlay .mode-sheet .mode-choice {width:min(395px,100%);padding:8px 14px;text-align:left;align-content:center}
-html[data-look=hibit] #app #overlay .mode-sheet .mode-choice.primary small {color:#3a392a}
-html[data-look=hibit] #app #overlay .mode-sheet .btn:not(.mode-choice) {padding-inline:16px}
+html[data-look=hibit] #app #overlay .title-sheet.mode-sheet .actions .btn {
+  justify-content:flex-start;text-align:left;padding-inline:0;height:auto;font-size:21px;font-weight:800;
+}
+html[data-look=hibit] #app #overlay .title-sheet.mode-sheet .actions [data-action=back] {
+  margin-top:8px;font-size:17px;
+}
+html[data-look=hibit] #app #overlay .mode-sheet .actions .btn::before,
+html[data-look=hibit] #app #overlay .mode-sheet .actions .btn::after {content:none!important}
 html[data-look=hibit] #app #overlay :is(.shop-heading,.guild-header,.settings-sheet .panel-content>h2,.controls-sheet .panel-content>h2) {
   margin:0 0 14px; min-height:76px; padding:13px 14px; box-sizing:border-box;
   display:flex; align-items:center; justify-content:flex-start;text-align:left;
