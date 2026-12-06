@@ -4410,13 +4410,48 @@ function shouldPaintVillage(now){
 function Hd(e){const t=Math.max(0,e-Ld),i=Math.min(50,t);if(Ld=e,Br){Br.frame(e,Math.min(200,t)),requestAnimationFrame(Hd);return}const n=we;if(Dt)n.phase==="play"&&n.active.serial!==Id&&(Id=n.active.serial,Ms=0),n.phase==="play"&&Ms<Ju*.45&&Ms+i>=Ju*.45&&ly(n),Ms+=i,Ku+=i,n.phase==="play"&&Ms>Ju&&Pa(n),Ku>HC&&cy(n)&&(Ku=0),n.phase==="fair"&&y1(n,"continue"),(n.phase==="over"||n.blocked)&&(we=Ph(),Ve=is(),mr()),Ac(we,i*1.6);else if(Ge==="play"){if(Et.dir&&n.phase==="play"&&(Et.das+=i,Et.das>=O.das)){for(Et.arr+=i;Et.arr>=O.arr;)if(Et.arr-=O.arr,!Wr(n,Et.dir)){Et.arr=0;break}}vn()!=="diorama"&&Of(),Ac(n,Ff()?0:i),n.mode!=="classic"&&n.seasonClock>O.seasonMs*.6&&n.treasury<va(n)&&Er("levy",`The levy of <b>${nt(va(n))}</b> is due at cycle end. Short? Click <b>Sell land</b> on a full row, or the crown seizes your best land.`,6500);const o=n.grid.findIndex(s=>s.some(Boolean));if(!n.sandbox&&o>=0&&o<4&&!Q.muted&&!Q.music&&Xe.danger(),n.phase==="fair"){Ge="fair",Oi.hidden=!0,vt.armedDeed=null,Et.dir=0,n.softDrop=!1;const s=n;setTimeout(()=>{we===s&&s.phase==="fair"&&Ge==="fair"&&gi("fair")},1100)}n.phase==="over"&&(vt.armedDeed=null,Dh(),Qt(),Et.dir=0,n.softDrop=!1,Oi.hidden=!0,vt.hoverCell=null,vt.hoverRow=null,vt.valueView=!1,Ve.look={zoom:1,offX:0,offY:0},Ve.popups.length=0,Ve.particles.length=0,Ve.shake=0,Ve.defeat={elapsed:0,frozenTime:e,full:n.overReason==="full"},i_.textContent=n.overReason==="full"?"The clearing is full. Life is fading from your towns.":"The crown has seized the last deed.",gi("defeat"))}if(Ge==="defeat"&&Ve.defeat){Ve.defeat.elapsed+=i;const o=Ve.defeat.full?vt.reduced?F3:U3:1400;Ve.defeat.elapsed>=o&&(Nh=e,gi("over"))}const r=we,a=!Dt&&(r.harvest||r.blocked||Ge==="fair"||Ge==="found"||Ge==="defeat"||Ge==="over");Ve.cam+=((a?1:0)-Ve.cam)*Math.min(1,i*(vt.reduced?1:Ve.defeat?.full?.0175:.0035)),Math.abs((a?1:0)-Ve.cam)<.002&&(Ve.cam=a?1:0),Ve.defeat?.full&&Ve.defeat.elapsed>=(vt.reduced?30:uf)&&(Ve.cam=1),Ve.cam<.02&&(Ve.look={zoom:1,offX:0,offY:0}),document.body.classList.toggle("wide",Ve.cam>.5),iP(e);const updateHud=!ii()||Ge!==pixelHudScreen||Ge==="play"&&e-pixelHudAt>=80;
 if(updateHud){$C(ii()&&pixelHudScreen===Ge?Math.min(100,e-pixelHudAt):i);pixelHudAt=e;pixelHudScreen=Ge}else y0();
 Ve.defeat?Xe.endMusic():(Mc-=i,Dt||we.sandbox||we.phase!=="play"?kc=0:Mc<=0&&(kc=I3(we),Mc=250),Xe.tickMusic(i,we.season-1,a0(r0(we)).night,kc)),shouldPaintVillage(e)&&(Tt=fC(BC,we,Ei,Ve,vt,e,i)),Ge==="pause"&&(at.style.setProperty("--field-cx",`${Tt.bx+Tt.bw/2}px`),at.style.setProperty("--field-cy",`${Tt.by+Tt.bh/2}px`)),nP(),updateHud&&g_(),document.body.classList.toggle("sandbox",!!we.sandbox&&!Dt),zr.hidden=!we.sandbox||Dt||Ge!=="play",di(zr.querySelector('[data-action="sandbox-pause"]'),we.sandboxPaused?"Resume":"Pause"),requestAnimationFrame(Hd)}mr();const Sc=document.querySelector("#boot-loader");
-// Use the same integer for the artwork frame, ring, accessible value, and label.
+// Crop at native image resolution. Only the single visible portrait is scaled on screen.
+function createOakPainter(loader) {
+  const preview = loader?.querySelector("#oak-frames");
+  const canvas = loader?.querySelector(".oak-portrait canvas");
+  const ctx = canvas?.getContext("2d");
+  if (!preview || !ctx) return () => {};
+
+  let source;
+  let percent = 0;
+  function draw() {
+    if (!source || !loader.isConnected) return;
+    const cell = source.naturalWidth / 11;
+    const x = (percent % 11) * cell;
+    const y = Math.floor(percent / 11) * cell;
+    ctx.drawImage(source, x, y, cell, cell, 0, 0, canvas.width, canvas.height);
+  }
+
+  async function prepare(image) {
+    try {
+      await image.decode();
+    } catch {
+      return; // The inline poster and any already decoded frames remain visible.
+    }
+    if (source && source.naturalWidth >= image.naturalWidth) return;
+    source = image;
+    draw(); // Progress can advance while an image is decoding.
+  }
+
+  prepare(preview);
+  const detail = new Image();
+  detail.src = preview.dataset.detail;
+  prepare(detail);
+  return value => {
+    percent = value;
+    draw();
+  };
+}
+const drawOakProgress = createOakPainter(Sc);
 function paintBootProgress(percent) {
   if (!Sc) return;
+  drawOakProgress(percent);
   Sc.style.setProperty("--loaded", percent + "%");
-  // The atlas has eleven columns and ten rows. CSS positions span the gaps between cells.
-  Sc.style.setProperty("--oak-x", (percent % 11) * 10 + "%");
-  Sc.style.setProperty("--oak-y", Math.floor(percent / 11) * 100 / 9 + "%");
   document.getElementById("boot-progress").setAttribute("aria-valuenow", String(percent));
   document.getElementById("boot-percent").textContent = percent + "%";
 }
