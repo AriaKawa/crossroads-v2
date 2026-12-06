@@ -132,7 +132,6 @@ html[data-look=hibit] .look-bar button[aria-pressed=true] {background:#e9eddd;co
 @media(max-height:640px) {
   html[data-look=hibit] #app #overlay.clear {overflow-y:auto;align-items:safe center}
   html[data-look=hibit] #app #overlay .title-sheet .actions {gap:0}
-  html[data-look=hibit] #app #overlay .mode-sheet {margin-block:auto;padding-block:50px}
 }
 /* A text focus cue keeps keyboard navigation visible without framing the action. */
 html[data-look=hibit] :where(body:not([data-screen=fair])) #app #overlay :is(.btn,.toggle,.style-option,.tab):focus-visible {
@@ -259,7 +258,11 @@ html[data-look=hibit] :where(body:not([data-screen=fair])) #app #overlay .sheet 
   background:var(--amber-plank)!important; color:#2b271d!important;
 }
 html[data-look=hibit] :where(body:not([data-screen=fair])) #app #overlay .sheet button:disabled {opacity:.63;filter:saturate(.55)}
-html[data-look=hibit] #app #overlay .sheet.title-sheet .actions {align-items:stretch;width:min(260px,100%);gap:7px}
+/* Both menus share the home menu's five rows, keeping the logo anchored when Play opens Modes. */
+html[data-look=hibit] #app #overlay .sheet.title-sheet .actions {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,1fr);
+  align-items:stretch;width:min(260px,100%);gap:7px;
+}
 html[data-look=hibit] #app #overlay .sheet.title-sheet .actions .btn {
   width:100%;padding:4px 14px 5px 8px;min-height:44px;gap:10px;font-size:17px;letter-spacing:0;
   background:none!important;box-shadow:none!important;color:var(--menu-paper)!important;
@@ -283,7 +286,7 @@ html[data-look=hibit] #app #overlay [data-action=shop] {--menu-emblem:url("../hi
 html[data-look=hibit] #app #overlay [data-action=leaderboard] {--menu-emblem:url("../hibit-art/scene/wizard.png")}
 html[data-look=hibit] #app #overlay [data-action=settings] {--menu-emblem:url("../hibit-art/scene/roadwright.png?v=woodcraft-3")}
 html[data-look=hibit] #app #overlay .title-sheet.mode-sheet .actions .btn {
-  justify-content:flex-start;text-align:left;padding-inline:0;height:auto;font-size:21px;font-weight:800;
+  justify-content:flex-start;text-align:left;padding-inline:0;font-size:21px;font-weight:800;
 }
 #app #overlay .mode-back {
   position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));
@@ -292,14 +295,6 @@ html[data-look=hibit] #app #overlay .title-sheet.mode-sheet .actions .btn {
   font:800 17px Figtree,system-ui,sans-serif;text-shadow:0 1px 2px #09170ed9,0 2px 5px #09170e80;
 }
 #app #overlay .mode-back:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:.24em}
-@media (max-height:480px) {
-  body[data-screen=modes] #app #overlay.clear {
-    padding-block:8px max(64px,calc(env(safe-area-inset-bottom) + 52px));overflow:hidden;
-  }
-  html body[data-screen=modes] #app #overlay .title-sheet.mode-sheet {
-    padding-block:0;margin-block:0;max-height:100%;overflow-y:auto;
-  }
-}
 html[data-look=hibit] #app #overlay .mode-sheet .actions .btn::before,
 html[data-look=hibit] #app #overlay .mode-sheet .actions .btn::after {content:none!important}
 html[data-look=hibit] #app #overlay :is(.shop-heading,.guild-header,.settings-sheet .panel-content>h2,.controls-sheet .panel-content>h2) {
