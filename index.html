@@ -138,8 +138,8 @@ html body #boot-loader.season-loader {
   .season-loader.opening .oak-ring::after { animation: none; }
 }
   </style>
-  <link rel="modulepreload" id="game-entry" href="./game-code/index-BmmlhHan.js?v=first-paint-5">
-  <link rel="modulepreload" href="./game-code/game-loader.js?v=first-paint-1">
+  <link rel="modulepreload" id="game-entry" href="./game-code/index-v2boot-1.js">
+  <link rel="modulepreload" href="./game-code/game-loader-2.js">
   <link rel="stylesheet" crossorigin href="./game-code/index-CmUO5xAq.css?v=first-paint-1" data-game-style media="print" fetchpriority="high" onload="this.media='all';this.dataset.state='ready'" onerror="this.dataset.state='failed'">
   <link rel="stylesheet" href="./game-code/pixel-interface.css?v=gold-prices-1" data-game-style media="print" fetchpriority="high" onload="this.media='all';this.dataset.state='ready'" onerror="this.dataset.state='failed'">
   <link rel="stylesheet" href="./rat-city/ui/hud.css?v=rat-copper-field-1" data-game-style media="print" fetchpriority="high" onload="this.media='all';this.dataset.state='ready'" onerror="this.dataset.state='failed'">
@@ -198,7 +198,7 @@ html body #boot-loader.season-loader {
       };
       window.bootWatch = {pulse, stop, fail};
       pulse();
-      import('./game-code/game-loader.js?v=first-paint-1')
+      import('./game-code/game-loader-2.js')
         .then(module => module.startGameLoader()).catch(fail);
     })();
   </script>
