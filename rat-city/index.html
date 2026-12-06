@@ -181,10 +181,11 @@ html body #boot-loader.season-loader {
       const pulse = () => {
         stop();
         retry.hidden = true;
+        // Large artwork can take a while on slow connections; only offer a retry after a long silence.
         timer = setTimeout(() => {
-          status.textContent = 'Still waiting for game files. You can retry.';
+          status.textContent = 'Still downloading on a slow connection. Keep waiting, or retry.';
           retry.hidden = false;
-        }, 12000);
+        }, 30000);
       };
       const fail = error => {
         stop();
