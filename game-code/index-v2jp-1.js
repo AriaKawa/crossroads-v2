@@ -4354,15 +4354,15 @@ const Wa=document.createElement("div");Wa.className="cam-bar";Wa.setAttribute("r
       <div class="actions"><button class="btn primary" data-action="start">${pt("play")} Play</button><button class="btn" data-action="guild">${pt("crown")} Village Upgrades</button><button class="btn" data-action="shop">${pt("coin")} Shop</button><button class="btn" data-action="leaderboard">Leaderboard</button><button class="btn" data-action="settings">${pt("gear")} Settings</button></div>
     </div>
     <div class="menu-account-bar" aria-label="Town records"><span>${pt("coin")}<span><small>Bank</small><b>${nt(Q.bank)}</b></span></span><span><small>Best run</small><b>${nt(Q.best)}</b></span><span><small>Best season</small><b>${Q.bestSeason}</b></span><span><small>Best classic</small><b>${nt(Q.bestClassic)}</b></span></div>`),e==="modes"&&(at.innerHTML=`<div class="sheet title-sheet mode-sheet">
-  <h1 class="logo">Crossroads</h1><h2>Choose your game</h2>
+  <h1 class="logo">Crossroads</h1>
   <div class="actions">
     <button class="btn primary" data-action="start-tycoon">Tycoon</button>
     <button class="btn" data-action="start-classic">Classic</button>
     <button class="btn" data-action="sandbox">Sandbox</button>
     <button class="btn" data-action="start-rat-city">Rat City</button>
-    <button class="btn" data-action="back">Back</button>
   </div>
-</div>`),e==="leaderboard"&&Ns(),e==="found"&&qC(),e==="guild"&&po(),e==="shop"&&Lh(),e==="help"&&(at.innerHTML=`
+</div>
+<button class="mode-back" data-action="back">Back</button>`),e==="leaderboard"&&Ns(),e==="found"&&qC(),e==="guild"&&po(),e==="shop"&&Lh(),e==="help"&&(at.innerHTML=`
     <div class="sheet panel-sheet">
       <div class="eyebrow">How to play</div><h2>Build a civilization, year by year</h2><p class="lede">Every piece is a workplace with its own land, and many bring a stretch of road.</p>
       <div class="help-grid">

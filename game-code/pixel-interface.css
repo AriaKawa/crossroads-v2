@@ -285,8 +285,20 @@ html[data-look=hibit] #app #overlay [data-action=settings] {--menu-emblem:url(".
 html[data-look=hibit] #app #overlay .title-sheet.mode-sheet .actions .btn {
   justify-content:flex-start;text-align:left;padding-inline:0;height:auto;font-size:21px;font-weight:800;
 }
-html[data-look=hibit] #app #overlay .title-sheet.mode-sheet .actions [data-action=back] {
-  margin-top:8px;font-size:17px;
+#app #overlay .mode-back {
+  position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));
+  z-index:1;pointer-events:auto;min-height:44px;min-width:44px;padding:0 8px;
+  border:0;background:none;color:var(--menu-paper,#f5f0df);cursor:pointer;
+  font:800 17px Figtree,system-ui,sans-serif;text-shadow:0 1px 2px #09170ed9,0 2px 5px #09170e80;
+}
+#app #overlay .mode-back:is(:hover,:focus-visible) {text-decoration:underline;text-underline-offset:.24em}
+@media (max-height:480px) {
+  body[data-screen=modes] #app #overlay.clear {
+    padding-block:8px max(64px,calc(env(safe-area-inset-bottom) + 52px));overflow:hidden;
+  }
+  html body[data-screen=modes] #app #overlay .title-sheet.mode-sheet {
+    padding-block:0;margin-block:0;max-height:100%;overflow-y:auto;
+  }
 }
 html[data-look=hibit] #app #overlay .mode-sheet .actions .btn::before,
 html[data-look=hibit] #app #overlay .mode-sheet .actions .btn::after {content:none!important}
