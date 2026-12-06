@@ -7,14 +7,6 @@ const transitions = [
   {start: 88, end: 100, softness: 0.23}
 ];
 
-function readTile(ctx, image, index, columns) {
-  const size = ctx.canvas.width;
-  const sourceSize = image.naturalWidth / columns;
-  ctx.drawImage(image, index % columns * sourceSize, Math.floor(index / columns) * sourceSize,
-    sourceSize, sourceSize, 0, 0, size, size);
-  return ctx.getImageData(0, 0, size, size);
-}
-
 function paintLeaves(ctx, particles, percent, size) {
   for (const [sx, sy, start, duration, phase, wind, color] of particles) {
     const autumn = start > 50;
@@ -43,30 +35,48 @@ export function createOakPainter(loader) {
   const timing = loader.querySelector('#oak-timing');
   const particles = JSON.parse(loader.querySelector('#oak-leaves').textContent);
   const size = canvas.width;
-  let frames, masks, output;
+  const maskCanvas = document.createElement('canvas');
+  const overlay = document.createElement('canvas');
+  overlay.width = overlay.height = size;
+  const overlayCtx = overlay.getContext('2d');
+  const maskCtx = maskCanvas.getContext('2d', {willReadFrequently: true});
+  let masks, alpha;
   let progress = 0;
-  let pending = false;
+  let last = -1;
+
+  function drawLayer(context, layer) {
+    if (layer === 0) context.drawImage(poster, 0, 0, size, size);
+    else {
+      const cell = layer - 1;
+      context.drawImage(layers, cell % 2 * size, Math.floor(cell / 2) * size, size, size,
+        0, 0, size, size);
+    }
+  }
 
   function render() {
-    pending = false;
-    if (!frames || !loader.isConnected) return;
+    if (!masks || last === progress || !loader.isConnected) return;
+    last = progress;
     const index = transitions.findIndex(stage => progress <= stage.end);
     const stage = transitions[index];
-    const a = frames[index].data, b = frames[index + 1].data;
-    const weights = new Float32Array(256);
     const position = (progress - stage.start) / (stage.end - stage.start);
-    for (let m = 0; m < 256; m++) {
-      const t = Math.max(0, Math.min(1, (position - m / 255 * (1 - stage.softness)) / stage.softness));
-      weights[m] = t * t * (3 - 2 * t);
+    drawLayer(ctx, index);
+    if (position >= 1) drawLayer(ctx, index + 1);
+    else if (position > 0) {
+      const weights = new Uint8ClampedArray(256);
+      for (let m = 0; m < weights.length; m++) {
+        const t = Math.max(0, Math.min(1, (position - m / 255 * (1 - stage.softness)) / stage.softness));
+        weights[m] = 255 * t * t * (3 - 2 * t);
+      }
+      // Only update the 128px timing mask in JS. The browser composites the native art.
+      const mask = masks[index];
+      for (let i = 0; i < mask.length; i++) alpha.data[i * 4 + 3] = weights[mask[i]];
+      maskCtx.putImageData(alpha, 0, 0);
+      overlayCtx.globalCompositeOperation = 'source-over';
+      drawLayer(overlayCtx, index + 1);
+      overlayCtx.globalCompositeOperation = 'destination-in';
+      overlayCtx.drawImage(maskCanvas, 0, 0, size, size);
+      ctx.drawImage(overlay, 0, 0);
     }
-    const mask = masks[index], dest = output.data;
-    for (let j = 0, i = 0; j < mask.length; j++, i += 4) {
-      const w = weights[mask[j]];
-      dest[i] = a[i] + (b[i] - a[i]) * w;
-      dest[i+1] = a[i+1] + (b[i+1] - a[i+1]) * w;
-      dest[i+2] = a[i+2] + (b[i+2] - a[i+2]) * w;
-    }
-    ctx.putImageData(output, 0, 0);
     paintLeaves(ctx, particles, progress, size);
     if (progress > 90) {
       for (let i = 0; i < (progress - 90) * 6; i++) {
@@ -80,28 +90,20 @@ export function createOakPainter(loader) {
 
   Promise.all([poster.decode(), layers.decode(), timing.decode()]).then(() => {
     if (!loader.isConnected) return;
-    const tile = document.createElement('canvas');
-    tile.width = tile.height = size;
-    const scratch = tile.getContext('2d', {willReadFrequently:true});
-    const next = [readTile(scratch, poster, 0, 1)];
-    masks = transitions.map((_, i) => {
-      next.push(readTile(scratch, layers, i, 2));
-      const rgba = readTile(scratch, timing, i, 2).data;
-      const mask = new Uint8Array(size * size);
-      for (let j = 0; j < mask.length; j++) mask[j] = rgba[j*4];
-      return mask;
+    const cell = timing.naturalWidth / 2;
+    maskCanvas.width = maskCanvas.height = cell;
+    alpha = maskCtx.createImageData(cell, cell);
+    masks = transitions.map((_, index) => {
+      maskCtx.drawImage(timing, index % 2 * cell, Math.floor(index / 2) * cell, cell, cell,
+        0, 0, cell, cell);
+      const rgba = maskCtx.getImageData(0, 0, cell, cell).data;
+      return Uint8Array.from({length: cell * cell}, (_, i) => rgba[i * 4]);
     });
-    output = ctx.createImageData(size, size);
-    output.data.fill(255);
-    frames = next;
     render();
   }).catch(() => { /* The full-resolution poster remains visible if decoding fails. */ });
 
   return value => {
     progress = Math.min(100, Math.max(0, value));
-    if (frames && !pending) {
-      pending = true;
-      requestAnimationFrame(render);
-    }
+    render();
   };
 }

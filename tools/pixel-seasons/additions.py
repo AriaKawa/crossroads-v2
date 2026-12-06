@@ -216,6 +216,7 @@ def make():
                 if layer.size!=rig.size:parts[key]=layer.crop((0,0,w,h))
         add_ui(parts,get,season)
         atlas,rects=pack(parts);atlas.save(OUT/(season.lower()+".png"),optimize=True)
+        atlas.save(OUT/(season.lower()+".webp"),lossless=True,method=4,exact=True)
         coords[season]=rects
     # These game sheets already ship in V2. Record the exact current files so pack
     # authors can account for them, including the V2-specific keep.

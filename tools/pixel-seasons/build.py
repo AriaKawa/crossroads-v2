@@ -233,6 +233,7 @@ def main(catalog):
         if entries:
             sheet,rects=pack(entries)
             sheet.save(OUT/(season.lower()+".png"),optimize=True)
+            sheet.save(OUT/(season.lower()+".webp"),lossless=True,method=4,exact=True)
             for key,rect in rects.items(): (records if key in records else extras)[key][season]=rect
         print(season,len(entries),"atlas entries")
     data={"source":SOURCE,"catalogSha256":hashlib.sha256(raw).hexdigest(),"seasons":SEASONS,"slots":records,"extras":extras}

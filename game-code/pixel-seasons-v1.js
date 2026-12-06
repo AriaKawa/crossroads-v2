@@ -1,3 +1,4 @@
+import {loadArtSheet} from "./load-art-sheet.js";
 import {addition, additionUrl} from "./pixel-additions.js?v=matte-buck-1";
 // Resolve each Pixel V2 slot against the same seasonal catalog used by the pack builder.
 const packRoot = new URL("../hibit-art/seasons/", import.meta.url);
@@ -10,16 +11,15 @@ let uiSeason;
 const crops = new Map();
 const brushUrls = new Map();
 
-export function loadPixelSeasons() {
+export function loadPixelSeasons(onSheetProgress) {
   if (!loading) loading = (async () => {
     const response = await fetch(new URL("manifest.json?v=copper-woodland-1", packRoot));
     if (!response.ok) throw new Error("Could not load the Pixel V2 season catalog");
     const manifest = await response.json();
     const seasons = manifest.seasons.filter(name => name !== "Summer");
     const images = await Promise.all(seasons.map(async name => {
-      const image = new Image();
-      image.src = new URL(name.toLowerCase() + ".png?v=paver-front-1", packRoot);
-      await image.decode();
+      const url = new URL(name.toLowerCase() + ".webp?v=paver-front-1", packRoot);
+      const image = await loadArtSheet(url, onSheetProgress && (fraction => onSheetProgress(name, fraction)));
       return [name, image];
     }));
     const buck = new Image();

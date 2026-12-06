@@ -1,3 +1,4 @@
+import {loadArtSheet} from "./load-art-sheet.js";
 // Additional V2 views live beside the approved pack. Missing entries use its existing sprite.
 const root = new URL("../hibit-art/additions/", import.meta.url);
 const seasonNames = ["Spring","Summer","Autumn","Winter"];
@@ -8,14 +9,13 @@ let loading;
 let frames;
 let sheets;
 
-export function loadAdditions() {
+export function loadAdditions(onSheetProgress) {
   return loading ??= (async () => {
     const response = await fetch(new URL("manifest.json?v=copper-woodland-1", root));
     if (!response.ok) throw Error("Pixel V2 variations could not load");
     const [manifest, images] = await Promise.all([response.json(), Promise.all(seasonNames.map(async season => {
-      const image = new Image();
-      image.src = new URL(season.toLowerCase() + ".png?v=paver-front-1", root);
-      await image.decode();
+      const url = new URL(season.toLowerCase() + ".webp?v=paver-front-1", root);
+      const image = await loadArtSheet(url, onSheetProgress && (fraction => onSheetProgress(season, fraction)));
       return [season, image];
     }))]);
     frames = manifest.seasons;
