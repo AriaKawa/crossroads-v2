@@ -502,7 +502,7 @@ html[data-look=hibit] .purchase-account input:not([type=checkbox]) {
    Border-image width is paint-only, so changing the rim does not move controls. */
 html[data-look=hibit] #app #overlay :is(.sheet.panel-sheet,.sheet.compact-fair) {
   background:#302116;
-  border-image:url("../assets/packs/minimal/ui/carved-panel.png") 10% fill / 24px stretch;
+  border-image:url("../assets/packs/minimal/ui/carved-panel.webp") 10% fill / 24px stretch;
   border-radius:0;
 }
 html[data-look=hibit] #app #overlay .sheet.compact-fair {
