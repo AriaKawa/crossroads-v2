@@ -8,7 +8,7 @@ const roots = {
   base: new URL("../hibit-art/buildings/", import.meta.url),
   jp: new URL("../hibit-art/buildings-jp/", import.meta.url),
 };
-const REVISION = {base: "hd-2", jp: "hd-jp-2"}; // hd-2: winter snow redrawn from the summer sprites
+const REVISION = {base: "hd-2", jp: "hd-jp-3"}; // hd-2: winter snow redrawn from the summer sprites
 const loading = {};
 const catalogs = {};
 let allowed = () => true;
