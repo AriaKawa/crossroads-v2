@@ -5,7 +5,7 @@
 const KEY = "crossroads-v2-variant";
 const VARIANTS = {
   japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-7", buildings: "jp"},
-  storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-4", buildings: "sb"},
+  storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-7", buildings: "sb", trees: 12, forestShadow: .4},
 };
 const loading = {};
 const sheets = {};
@@ -133,4 +133,27 @@ export function japaneseSprite(key, season) {
   const f = frames();
   if (!f || !screenAllows()) return;
   return f[season]?.[key] || f.shared?.[key];
+}
+
+// Variants with their own forest (Storybook's redwoods): village trees draw one of the forest's own cells
+// ("redwood-<i>", 128x140 like the forest canopy cells) at the forest's pixel scale, so trees inside the
+// board match the woods around it.
+const TREE_KEYS = new Set(["oak", "birch", "pine", "willow", "cherryBlossom"]);
+export function variantTree(key, season, seed) {
+  const spec = VARIANTS[variant];
+  if (!spec?.trees || !TREE_KEYS.has(key)) return;
+  const f = frames();
+  if (!f || !screenAllows()) return;
+  const name = "redwood-" + (Math.abs(Math.floor(seed * 7 + key.length)) % spec.trees);
+  return f[season]?.[name] || f.shared?.[name];
+}
+// Width to draw a forest cell's visible tree at: the forest's scale (cell px per 128 sprite px, x1.03),
+// times the caller's size factor around its usual 1.1 (young and regrowing trees stay smaller).
+export function variantTreeWidth(bounds, cell, scale) {
+  return (bounds.right - bounds.left) * cell / 128 * 1.03 * Math.min(1.15, scale / 1.1);
+}
+// How strongly the forest's long cast shadows darken its floor (1 = Pixel V2). Storybook's tall redwoods
+// would otherwise shade the whole forest floor darker than the open board beside it.
+export function forestShadowScale() {
+  return VARIANTS[variant]?.forestShadow ?? 1;
 }
