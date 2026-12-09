@@ -157,3 +157,31 @@ export function variantTreeWidth(bounds, cell, scale) {
 export function forestShadowScale() {
   return VARIANTS[variant]?.forestShadow ?? 1;
 }
+
+// Gold purchases: the redrawn V2 styles (Japanese, Storybook) unlock with banked gold, a late-game goal.
+// Playtested 2026-12-09 with the balance bot: a full Guildhall costs ~12M; afterwards a steady player banks
+// ~1.2M a run (~4.6M an hour) and a quick one ~2.9M (~8.4M an hour), so 20M is 2-5 hours of late play.
+const GOLD_KEY = "crossroads-v2-gold-styles";
+export const GOLD_STYLE_PRICE = 20_000_000;
+function goldList() {
+  try {
+    const list = JSON.parse(localStorage.getItem(GOLD_KEY) || "[]");
+    return Array.isArray(list) ? list.filter(id => typeof id === "string") : [];
+  } catch { return []; }
+}
+export function goldStyleOwned(style) {
+  return goldList().includes(style);
+}
+export function addGoldStyle(style) {
+  const list = goldList();
+  if (list.includes(style)) return;
+  list.push(style);
+  try { localStorage.setItem(GOLD_KEY, JSON.stringify(list)); } catch {}
+}
+// Website only, once: a player already using a variant when gold prices arrived keeps it.
+export function grandfatherGoldStyles() {
+  try {
+    if (localStorage.getItem(GOLD_KEY) !== null) return;
+    localStorage.setItem(GOLD_KEY, JSON.stringify(variant ? [VARIANTS[variant].style] : []));
+  } catch {}
+}
