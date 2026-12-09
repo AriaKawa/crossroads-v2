@@ -2,13 +2,14 @@
 // and are drawn smoothly at screen resolution. Each building has a world width (in tiles) measured
 // from one shared drawing scale, so tiers and building types keep consistent sizes, and each view
 // keeps its drawn width relative to the front view. There are two sets: Pixel V2's own ("base") and the
-// Japanese style's ("jp"), which shares the base set's sizes. Rat City keeps its own buildings.
+// Japanese style's ("jp") and Storybook's ("sb"), which share the base set's sizes. Rat City keeps its own buildings.
 // (pixel-buildings.js and pixel-buildings-2.js are earlier versions, kept for pages still running older bundles.)
 const roots = {
   base: new URL("../hibit-art/buildings/", import.meta.url),
   jp: new URL("../hibit-art/buildings-jp/", import.meta.url),
+  sb: new URL("../hibit-art/buildings-sb/", import.meta.url),
 };
-const REVISION = {base: "hd-2", jp: "hd-jp-3"}; // hd-2: winter snow redrawn from the summer sprites
+const REVISION = {base: "hd-2", jp: "hd-jp-3", sb: "hd-sb-1"}; // hd-2: winter snow redrawn from the summer sprites
 const loading = {};
 const catalogs = {};
 let allowed = () => true;

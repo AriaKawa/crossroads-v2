@@ -1,0 +1,136 @@
+// Pixel V2 style variants (Japanese, Storybook): each is a sheet of sprites that replace Pixel V2 slots
+// of the same name and size, so the Pixel V2 ground, roads, lighting and seasons stay underneath.
+// Worker slots ("worker-<file>-<part>") replace the villagers' layers. (japanese-v2.js is the earlier,
+// Japanese-only version, kept for pages still running older bundles.)
+const KEY = "crossroads-v2-variant";
+const VARIANTS = {
+  japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-7", buildings: "jp"},
+  storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-3", buildings: "sb"},
+};
+const loading = {};
+const sheets = {};
+let variant = "";
+const views = new Map();
+const brushUrls = new Map();
+let roles = {};
+
+try { const saved = localStorage.getItem(KEY); if (VARIANTS[saved]) variant = saved; } catch {}
+
+// True while any variant is on (the name is kept for the older call sites).
+export function isJapanese() {
+  return !!variant;
+}
+
+export function v2Variant() {
+  return variant;
+}
+
+// Style id of the equipped variant (japanese2, storybook-hollow2), or "" for plain Pixel V2.
+export function v2VariantStyle() {
+  return variant ? VARIANTS[variant].style : "";
+}
+
+export function v2VariantForStyle(style) {
+  return Object.keys(VARIANTS).find(name => VARIANTS[name].style === style) || "";
+}
+
+// HD building set for the equipped variant.
+export function v2BuildingSet() {
+  return variant ? VARIANTS[variant].buildings : "base";
+}
+
+// on: true (Japanese, as before), false, or a variant name.
+export function setJapanese(on) {
+  variant = on === true ? "japanese" : VARIANTS[on] ? on : "";
+  try {
+    if (variant) localStorage.setItem(KEY, variant);
+    else localStorage.removeItem(KEY);
+  } catch {}
+  document.documentElement.dataset.variant = variant;
+}
+
+if (typeof document !== "undefined" && variant) document.documentElement.dataset.variant = variant;
+
+export function setVariantRoles(map) {
+  roles = map || {};
+}
+
+export function loadJapaneseArt(name = variant || "japanese") {
+  const spec = VARIANTS[name];
+  return loading[name] ??= (async () => {
+    const root = new URL(spec.root, import.meta.url);
+    const sheet = new Image();
+    sheet.src = new URL("sprites.webp?v=" + spec.revision, root);
+    const [response] = await Promise.all([fetch(new URL("sprites.json?v=" + spec.revision, root)), sheet.decode()]);
+    if (!response.ok) throw Error("Could not load the " + name + " sprite catalog");
+    const catalog = await response.json();
+    const decoded = {};
+    for (const [group, slots] of Object.entries(catalog)) {
+      const images = {};
+      for (const [key, [x, y, w, h]] of Object.entries(slots)) {
+        const cell = document.createElement("canvas");
+        cell.width = w; cell.height = h;
+        cell.getContext("2d").drawImage(sheet, x, y, w, h, 0, 0, w, h);
+        images[key] = cell;
+      }
+      decoded[group] = images;
+    }
+    sheets[name] = decoded;
+  })().catch(error => { loading[name] = undefined; throw error; });
+}
+
+function frames() {
+  return variant ? sheets[variant] : undefined;
+}
+
+function seasonFrames(season) {
+  const f = frames();
+  return {...f.shared, ...(f[season] || {})};
+}
+
+export function japaneseView(base, season) {
+  if (!variant || !base || !frames()) return base;
+  let cache = views.get(base);
+  if (!cache) views.set(base, cache = {});
+  if (cache[variant]) return cache[variant];
+  const sprites = seasonFrames(season);
+  const scene = {...base.scene};
+  for (const [key, sprite] of Object.entries(sprites)) {
+    if (!key.startsWith("ui-") && !key.startsWith("worker-")) scene[key] = sprite;
+  }
+  let workers = base.workers;
+  if (workers && Object.keys(sprites).some(key => key.startsWith("worker-"))) {
+    workers = {};
+    for (const [job, layers] of Object.entries(base.workers)) {
+      workers[job] = {...layers};
+      const file = roles[job]?.file || job;
+      for (const part of Object.keys(layers)) {
+        const sprite = sprites["worker-" + file + "-" + part];
+        if (sprite) workers[job][part] = sprite;
+      }
+    }
+  }
+  return cache[variant] = {...base, scene, workers};
+}
+
+export function japaneseBrushUrl(key, season) {
+  const f = frames();
+  if (!f || !season || !screenAllows()) return;
+  const sprite = f[season]?.[key] || f.shared?.[key];
+  if (!sprite) return;
+  const id = variant + "/" + season + "/" + key;
+  if (!brushUrls.has(id)) brushUrls.set(id, sprite.toDataURL());
+  return brushUrls.get(id);
+}
+
+let screenAllows = () => true;
+export function setJapaneseScreen(check) {
+  screenAllows = check;
+}
+
+// Variant stand-ins for Pixel V2 "additions" (the woodland birch and willow crowns).
+export function japaneseSprite(key, season) {
+  const f = frames();
+  if (!f || !screenAllows()) return;
+  return f[season]?.[key] || f.shared?.[key];
+}
