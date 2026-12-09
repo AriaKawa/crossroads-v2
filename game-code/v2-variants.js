@@ -5,7 +5,7 @@
 const KEY = "crossroads-v2-variant";
 const VARIANTS = {
   japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-7", buildings: "jp"},
-  storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-3", buildings: "sb"},
+  storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-4", buildings: "sb"},
 };
 const loading = {};
 const sheets = {};
