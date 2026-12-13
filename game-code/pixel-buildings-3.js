@@ -2,7 +2,7 @@
 // and are drawn smoothly at screen resolution. Each building has a world width (in tiles) measured
 // from one shared drawing scale, so tiers and building types keep consistent sizes, and each view
 // keeps its drawn width relative to the front view. Sets include Pixel V2's own ("base") and the
-// Japanese style's ("jp"), Storybook's ("sb"), Country's ("ct"), CandyLand's ("cl") and Cyberpunk's ("cp"), which share the base set's sizes. Rat City keeps its own buildings.
+// Japanese style's ("jp"), Storybook's ("sb"), Country's ("ct"), CandyLand's ("cl") and Cyberpunk's ("cp") and Future's ("ft"), which share the base set's sizes. Rat City keeps its own buildings.
 // (pixel-buildings.js and pixel-buildings-2.js are earlier versions, kept for pages still running older bundles.)
 const roots = {
   cl: new URL("../hibit-art/buildings-cl/", import.meta.url),
@@ -11,8 +11,9 @@ const roots = {
   sb: new URL("../hibit-art/buildings-sb/", import.meta.url),
   ct: new URL("../hibit-art/buildings-ct/", import.meta.url),
   cp: new URL("../hibit-art/buildings-cp/", import.meta.url),
+  ft: new URL("../hibit-art/buildings-ft/", import.meta.url),
 };
-const REVISION = {cl: "hd-cl-1", base: "hd-2", jp: "hd-jp-3", sb: "hd-sb-1", ct: "hd-ct-2", cp: "hd-cp-2"}; // hd-2: winter snow redrawn from the summer sprites
+const REVISION = {cl: "hd-cl-1", base: "hd-2", jp: "hd-jp-3", sb: "hd-sb-1", ct: "hd-ct-2", cp: "hd-cp-2", ft: "hd-ft-1"}; // hd-2: winter snow redrawn from the summer sprites
 const loading = {};
 const catalogs = {};
 let allowed = () => true;

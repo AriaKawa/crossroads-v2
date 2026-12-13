@@ -1,5 +1,5 @@
-import {loadPixelBuildings} from "./pixel-buildings-3.js?v=cp-2";
-// Pixel V2 style variants (Japanese, Storybook, Country, CandyLand, Cyberpunk): each is a sheet of sprites that replace Pixel V2 slots
+import {loadPixelBuildings} from "./pixel-buildings-3.js?v=ft-1";
+// Pixel V2 style variants (Japanese, Storybook, Country, CandyLand, Cyberpunk, Future): each is a sheet of sprites that replace Pixel V2 slots
 // of the same name and size, so the Pixel V2 ground, roads, lighting and seasons stay underneath.
 // Worker slots ("worker-<file>-<part>") replace the villagers' layers. (japanese-v2.js is the earlier,
 // Japanese-only version, kept for pages still running older bundles.)
@@ -10,6 +10,7 @@ const VARIANTS = {
   storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8", buildings: "sb", trees: 12, forestShadow: .4},
   country: {style: "country", root: "../hibit-art/country/", revision: "ct-3", buildings: "ct"},
   cyberpunk: {style: "cyberpunk", root: "../hibit-art/cyberpunk/", revision: "cp-4", buildings: "cp"},
+  future: {style: "future", root: "../hibit-art/future/", revision: "ft-1", buildings: "ft", trees: 12, forestShadow: .5},
 };
 const loading = {};
 const sheets = {};
@@ -144,7 +145,7 @@ export function japaneseSprite(key, season) {
   return f[season]?.[key] || f.shared?.[key];
 }
 
-// Variants with their own forest (Storybook's redwoods): village trees draw one of the forest's own cells
+// Variants with their own forest (Storybook's redwoods, Future's clipped topiary): village trees draw one of the forest's own cells
 // ("redwood-<i>", 128x140 like the forest canopy cells) at the forest's pixel scale, so trees inside the
 // board match the woods around it.
 const TREE_KEYS = new Set(["oak", "birch", "pine", "willow", "cherryBlossom"]);
@@ -167,7 +168,7 @@ export function forestShadowScale() {
   return VARIANTS[variant]?.forestShadow ?? 1;
 }
 
-// Gold purchases: the redrawn V2 styles (Japanese, Storybook, Country, CandyLand, Cyberpunk) unlock with banked gold, a late-game goal.
+// Gold purchases: the redrawn V2 styles (Japanese, Storybook, Country, CandyLand, Cyberpunk, Future) unlock with banked gold, a late-game goal.
 // Playtested 2026-12-09 with the balance bot: a full Guildhall costs ~12M; afterwards a steady player banks
 // ~1.2M a run (~4.6M an hour) and a quick one ~2.9M (~8.4M an hour), so 20M is 2-5 hours of late play.
 const GOLD_KEY = "crossroads-v2-gold-styles";
