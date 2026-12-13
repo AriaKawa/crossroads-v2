@@ -12,7 +12,7 @@ const roots = {
   ct: new URL("../hibit-art/buildings-ct/", import.meta.url),
   cp: new URL("../hibit-art/buildings-cp/", import.meta.url),
 };
-const REVISION = {cl: "hd-cl-1", base: "hd-2", jp: "hd-jp-3", sb: "hd-sb-1", ct: "hd-ct-2", cp: "hd-cp-1"}; // hd-2: winter snow redrawn from the summer sprites
+const REVISION = {cl: "hd-cl-1", base: "hd-2", jp: "hd-jp-3", sb: "hd-sb-1", ct: "hd-ct-2", cp: "hd-cp-2"}; // hd-2: winter snow redrawn from the summer sprites
 const loading = {};
 const catalogs = {};
 let allowed = () => true;

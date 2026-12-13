@@ -1,4 +1,4 @@
-import {loadPixelBuildings} from "./pixel-buildings-3.js?v=cp-1";
+import {loadPixelBuildings} from "./pixel-buildings-3.js?v=cp-2";
 // Pixel V2 style variants (Japanese, Storybook, Country, CandyLand, Cyberpunk): each is a sheet of sprites that replace Pixel V2 slots
 // of the same name and size, so the Pixel V2 ground, roads, lighting and seasons stay underneath.
 // Worker slots ("worker-<file>-<part>") replace the villagers' layers. (japanese-v2.js is the earlier,
@@ -9,7 +9,7 @@ const VARIANTS = {
   japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-7", buildings: "jp"},
   storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8", buildings: "sb", trees: 12, forestShadow: .4},
   country: {style: "country", root: "../hibit-art/country/", revision: "ct-3", buildings: "ct"},
-  cyberpunk: {style: "cyberpunk", root: "../hibit-art/cyberpunk/", revision: "cp-3", buildings: "cp"},
+  cyberpunk: {style: "cyberpunk", root: "../hibit-art/cyberpunk/", revision: "cp-4", buildings: "cp"},
 };
 const loading = {};
 const sheets = {};
