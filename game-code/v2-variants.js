@@ -1,9 +1,11 @@
-// Pixel V2 style variants (Japanese, Storybook, Country): each is a sheet of sprites that replace Pixel V2 slots
+import {loadPixelBuildings} from "./pixel-buildings-3.js?v=cl-1";
+// Pixel V2 style variants (Japanese, Storybook, Country, CandyLand): each is a sheet of sprites that replace Pixel V2 slots
 // of the same name and size, so the Pixel V2 ground, roads, lighting and seasons stay underneath.
 // Worker slots ("worker-<file>-<part>") replace the villagers' layers. (japanese-v2.js is the earlier,
 // Japanese-only version, kept for pages still running older bundles.)
 const KEY = "crossroads-v2-variant";
 const VARIANTS = {
+  candyland: {style: "candyland", root: "../hibit-art/candyland/", revision: "cl-1", buildings: "cl", forestShadow: .56},
   japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-7", buildings: "jp"},
   storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8", buildings: "sb", trees: 12, forestShadow: .4},
   country: {style: "country", root: "../hibit-art/country/", revision: "ct-3", buildings: "ct"},
@@ -62,7 +64,8 @@ export function loadJapaneseArt(name = variant || "japanese") {
     const root = new URL(spec.root, import.meta.url);
     const sheet = new Image();
     sheet.src = new URL("sprites.webp?v=" + spec.revision, root);
-    const [response] = await Promise.all([fetch(new URL("sprites.json?v=" + spec.revision, root)), sheet.decode()]);
+    const [response] = await Promise.all([fetch(new URL("sprites.json?v=" + spec.revision, root)), sheet.decode(),
+      name === "candyland" ? loadPixelBuildings(spec.buildings) : undefined]);
     if (!response.ok) throw Error("Could not load the " + name + " sprite catalog");
     const catalog = await response.json();
     const decoded = {};
@@ -96,8 +99,12 @@ export function japaneseView(base, season) {
   if (cache[variant]) return cache[variant];
   const sprites = seasonFrames(season);
   const scene = {...base.scene};
+  let animals = base.animals;
   for (const [key, sprite] of Object.entries(sprites)) {
-    if (!key.startsWith("ui-") && !key.startsWith("worker-")) scene[key] = sprite;
+    if (key.startsWith("animal-") && animals) {
+      if (animals === base.animals) animals = new Map(animals);
+      animals.set(key.slice(7), sprite);
+    } else if (!key.startsWith("ui-") && !key.startsWith("worker-")) scene[key] = sprite;
   }
   let workers = base.workers;
   if (workers && Object.keys(sprites).some(key => key.startsWith("worker-"))) {
@@ -111,7 +118,7 @@ export function japaneseView(base, season) {
       }
     }
   }
-  return cache[variant] = {...base, scene, workers};
+  return cache[variant] = {...base, scene, workers, animals};
 }
 
 export function japaneseBrushUrl(key, season) {
@@ -159,7 +166,7 @@ export function forestShadowScale() {
   return VARIANTS[variant]?.forestShadow ?? 1;
 }
 
-// Gold purchases: the redrawn V2 styles (Japanese, Storybook, Country) unlock with banked gold, a late-game goal.
+// Gold purchases: the redrawn V2 styles (Japanese, Storybook, Country, CandyLand) unlock with banked gold, a late-game goal.
 // Playtested 2026-12-09 with the balance bot: a full Guildhall costs ~12M; afterwards a steady player banks
 // ~1.2M a run (~4.6M an hour) and a quick one ~2.9M (~8.4M an hour), so 20M is 2-5 hours of late play.
 const GOLD_KEY = "crossroads-v2-gold-styles";
