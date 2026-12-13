@@ -1,7 +1,7 @@
 // pixel-seasons-v1.js with the Pixel V2 variant module (Japanese, Storybook).
 import {loadArtSheet} from "./load-art-sheet.js";
 import {addition, additionUrl} from "./pixel-additions.js?v=matte-buck-1";
-import {japaneseBrushUrl} from "./v2-variants.js?v=cl-1";
+import {japaneseBrushUrl, japaneseSprite} from "./v2-variants.js?v=cp-1";
 // Resolve each Pixel V2 slot against the same seasonal catalog used by the pack builder.
 const packRoot = new URL("../hibit-art/seasons/", import.meta.url);
 let loading;
@@ -99,6 +99,8 @@ function addAnimalFrames(animals, species, prefix, sheet, row, count) {
 
 export function pixelExtra(key, season, base) {
   if (!current) return base;
+  const own = japaneseSprite(key, season);
+  if (own) return own;
   const rect = catalog.extras[key][season];
   return rect === "base" ? base : crop(key, season, rect);
 }
