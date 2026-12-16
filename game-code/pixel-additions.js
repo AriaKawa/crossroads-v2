@@ -14,7 +14,7 @@ export function loadAdditions(onSheetProgress) {
     const response = await fetch(new URL("manifest.json?v=copper-woodland-1", root));
     if (!response.ok) throw Error("Pixel V2 variations could not load");
     const [manifest, images] = await Promise.all([response.json(), Promise.all(seasonNames.map(async season => {
-      const url = new URL(season.toLowerCase() + ".webp?v=paver-front-1", root);
+      const url = new URL(season.toLowerCase() + ".webp?v=winter-willow-1", root);
       const image = await loadArtSheet(url, onSheetProgress && (fraction => onSheetProgress(season, fraction)));
       return [season, image];
     }))]);
