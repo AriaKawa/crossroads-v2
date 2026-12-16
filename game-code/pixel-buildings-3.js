@@ -13,7 +13,7 @@ const roots = {
   cp: new URL("../hibit-art/buildings-cp/", import.meta.url),
   ft: new URL("../hibit-art/buildings-ft/", import.meta.url),
 };
-const REVISION = {cl: "hd-cl-2", base: "hd-3", jp: "hd-jp-4", sb: "hd-sb-2", ct: "hd-ct-3", cp: "hd-cp-3", ft: "hd-ft-2"}; // winter frames rebuilt by tools/hd-winter (snow on roofs only)
+const REVISION = {cl: "hd-cl-3", base: "hd-4", jp: "hd-jp-5", sb: "hd-sb-3", ct: "hd-ct-4", cp: "hd-cp-4", ft: "hd-ft-3"}; // rebuilt by tools/hd-winter (snow on roofs only, entrances on facing views)
 const loading = {};
 const catalogs = {};
 let allowed = () => true;

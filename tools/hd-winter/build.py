@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wlib
+import views
 
 SOURCE_REV = "850cc17"
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -35,6 +36,7 @@ def build(name):
         W = wlib.frame(sheet, (wx, wy, ww, wh))
         mode, extra = wlib.spec(modes, key, default)
         out[wy:wy + wh, wx:wx + ww] = wlib.fix(S, W, mode, extra)
+    views.apply(name, layout, out)
     img = Image.fromarray(np.clip(np.rint(out), 0, 255).astype("uint8"), "RGBA")
     img.save(os.path.join(ROOT, rel, "sprites.webp"), "WEBP", quality=92, method=6, alpha_quality=100)
     print(name, "ok")
