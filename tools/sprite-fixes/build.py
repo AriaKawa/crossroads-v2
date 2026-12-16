@@ -15,6 +15,7 @@ import benches
 import props
 import candy
 import country
+import earth
 import future
 import seasons
 import tiles
@@ -85,6 +86,9 @@ def base(hd):
             f"{ROOT}/hibit-art/seasons/{s.lower()}.webp", "WEBP", lossless=True, quality=100, method=6)
     wolves.rat_city()
     tiles.base_paver()
+    # a crisp, seamless tilled-earth ground at native scale (home field, Rat City board)
+    for rel in ("hibit-art/scene/earth.png", "rat-city/hibit-art/scene/earth.png"):
+        save_png(rel, earth.earth())
 
     # the woodland "additions" sheet: a real bare weeping willow for winter
     additions = json.load(open(f"{ROOT}/hibit-art/additions/manifest.json"))

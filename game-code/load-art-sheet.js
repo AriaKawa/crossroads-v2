@@ -39,7 +39,7 @@ export async function loadArtSheet(url, report) {
 }
 
 export async function loadPixelScene(names, resolveUrl, report) {
-  const indexUrl = new URL('../hibit-art/scene-atlas.json?v=1', import.meta.url);
+  const indexUrl = new URL('../hibit-art/scene-atlas.json?v=2', import.meta.url);
   const response = await fetch(indexUrl);
   if (!response.ok) throw new Error('Could not load scene atlas index');
   const {revision, frames} = await response.json();
