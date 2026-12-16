@@ -653,3 +653,7 @@ html[data-look=hibit] #app #overlay .block-tree .block-switch input+span::after 
 html[data-look=hibit] #app #overlay .block-tree .block-switch input:checked+span::after {
   content:"✓ On";color:#f0cf90;
 }
+/* The sandbox panel sits in the top-left corner, so the help button moves to the top-right there. */
+html #app:has(#sandbox-controls:not([hidden])) .global-help {
+  left:auto!important; right:max(12px,env(safe-area-inset-right))!important;
+}

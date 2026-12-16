@@ -1,4 +1,4 @@
-import {loadPixelBuildings} from "./pixel-buildings-3.js?v=ft-1";
+import {loadPixelBuildings} from "./pixel-buildings-3.js?v=winter-1";
 // Pixel V2 style variants (Japanese, Storybook, Country, CandyLand, Cyberpunk, Future): each is a sheet of sprites that replace Pixel V2 slots
 // of the same name and size, so the Pixel V2 ground, roads, lighting and seasons stay underneath.
 // Worker slots ("worker-<file>-<part>") replace the villagers' layers. (japanese-v2.js is the earlier,
@@ -6,11 +6,11 @@ import {loadPixelBuildings} from "./pixel-buildings-3.js?v=ft-1";
 const KEY = "crossroads-v2-variant";
 const VARIANTS = {
   candyland: {style: "candyland", root: "../hibit-art/candyland/", revision: "cl-1", buildings: "cl", forestShadow: .56},
-  japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-7", buildings: "jp"},
+  japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-8", buildings: "jp"},
   storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8", buildings: "sb", trees: 12, forestShadow: .4},
   country: {style: "country", root: "../hibit-art/country/", revision: "ct-3", buildings: "ct"},
   cyberpunk: {style: "cyberpunk", root: "../hibit-art/cyberpunk/", revision: "cp-4", buildings: "cp"},
-  future: {style: "future", root: "../hibit-art/future/", revision: "ft-1", buildings: "ft", trees: 12, forestShadow: .5},
+  future: {style: "future", root: "../hibit-art/future/", revision: "ft-2", buildings: "ft", trees: 12, forestShadow: .5},
 };
 const loading = {};
 const sheets = {};
