@@ -1,7 +1,7 @@
 // pixel-seasons-v1.js with the Pixel V2 variant module (Japanese, Storybook).
 import {loadArtSheet} from "./load-art-sheet.js";
-import {addition, additionUrl} from "./pixel-additions.js?v=matte-buck-2";
-import {japaneseBrushUrl, japaneseSprite} from "./v2-variants.js?v=views-3";
+import {addition, additionUrl} from "./pixel-additions.js?v=brush-3-seasonal";
+import {japaneseBrushUrl, japaneseSprite} from "./v2-variants.js?v=art-r2";
 // Resolve each Pixel V2 slot against the same seasonal catalog used by the pack builder.
 const packRoot = new URL("../hibit-art/seasons/", import.meta.url);
 let loading;
@@ -20,7 +20,7 @@ export function loadPixelSeasons(onSheetProgress) {
     const manifest = await response.json();
     const seasons = manifest.seasons.filter(name => name !== "Summer");
     const images = await Promise.all(seasons.map(async name => {
-      const url = new URL(name.toLowerCase() + ".webp?v=wolves-benches-1", packRoot);
+      const url = new URL(name.toLowerCase() + ".webp?v=brush-3", packRoot);
       const image = await loadArtSheet(url, onSheetProgress && (fraction => onSheetProgress(name, fraction)));
       return [name, image];
     }));

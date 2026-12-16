@@ -22,3 +22,5 @@ The script also repacks the Pixel V2 boot atlas (`tools/pack-scene.py`). After a
 that point at the changed files: the variant `revision` in `game-code/v2-variants.js`, the season sheet `?v=`
 in `game-code/pixel-seasons-v2.js`, the additions sheet `?v=` in `game-code/pixel-additions.js`, `bench-hd.png?v=` and the wolf `?v=` in `game-code/index-v2jp-1.js`, and
 `village-sprites.png?v=` in `game-code/rat-village-art.js`.
+
+See the [final art pass](../art-polish/README.md) for the latest seasonal icons, themed brush tiles, small well and Storybook crops. Rebuilding these sheets from earlier inputs alone can discard those edits.
