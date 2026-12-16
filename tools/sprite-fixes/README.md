@@ -11,6 +11,9 @@ It needs Python 3 with numpy, scipy and Pillow (WebP).
 | `benches.py` | Clean CandyLand, Cyberpunk and Future HD benches recoloured from the base bench; pixel side and back benches drawn from the HD views |
 | `props.py` | Pixel V2 woodpile, tannery vats, handcart, garden bed and ash flakes, redrawn from flat placeholders |
 | `willow.py` | A bare weeping willow with golden winter whips for the woodland crowns (base and Cyberpunk), replacing the stiff fishbone |
+| `future.py` | Future flowers (clean blooms, seasonal colours) and undergrowth (a low bush drawn from its own topiary) |
+| `country.py` | Country winter crops: dry straw stubble with snowy tips instead of grey smudges |
+| `tiles.py` | Base paver brush tile in the base tile style; Cyberpunk forest and timber tiles on the set's own ground; base winter road and empty-plot tiles snowed to the bottom edge |
 | `candy.py` | CandyLand trees, lamp, bushes and deer the frame cut flat are rounded and outlined; chocolate pond brush tile |
 
 The small pixel fisher huts (base and Japanese) are drawn down from the HD fisher, whose winter roof is now snowed correctly.

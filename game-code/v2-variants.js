@@ -8,7 +8,7 @@ const VARIANTS = {
   candyland: {style: "candyland", root: "../hibit-art/candyland/", revision: "cl-2", buildings: "cl", forestShadow: .56},
   japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-8", buildings: "jp"},
   storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8", buildings: "sb", trees: 12, forestShadow: .4},
-  country: {style: "country", root: "../hibit-art/country/", revision: "ct-3", buildings: "ct"},
+  country: {style: "country", root: "../hibit-art/country/", revision: "ct-4", buildings: "ct"},
   cyberpunk: {style: "cyberpunk", root: "../hibit-art/cyberpunk/", revision: "cp-5", buildings: "cp"},
   future: {style: "future", root: "../hibit-art/future/", revision: "ft-2", buildings: "ft", trees: 12, forestShadow: .5},
 };

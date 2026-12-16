@@ -14,7 +14,10 @@ from PIL import Image
 import benches
 import props
 import candy
+import country
+import future
 import seasons
+import tiles
 import willow
 import wolves
 from fixlib import ROOT, crop, put, opaque, load_sheet, save_sheet, load_png, save_png
@@ -72,11 +75,16 @@ def base(hd):
         x, y, w, h = manifest["slots"]["fisher"][s]
         seasonal[s][y:y + h, x:x + w] = small["Winter" if s == "Winter" else "Summer"]
 
+    for k in ("ui-tile-road", "ui-tile-empty"):
+        x, y, w, h = manifest["slots"][k]["Winter"]
+        seasonal["Winter"][y:y + h, x:x + w] = tiles.snow_to_bottom(seasonal["Winter"][y:y + h, x:x + w])
+
     for s, sheet in seasonal.items():
         save_png(f"hibit-art/seasons/{s.lower()}.png", sheet)
         Image.fromarray(np.clip(np.rint(sheet), 0, 255).astype("uint8"), "RGBA").save(
             f"{ROOT}/hibit-art/seasons/{s.lower()}.webp", "WEBP", lossless=True, quality=100, method=6)
     wolves.rat_city()
+    tiles.base_paver()
 
     # the woodland "additions" sheet: a real bare weeping willow for winter
     additions = json.load(open(f"{ROOT}/hibit-art/additions/manifest.json"))
@@ -127,13 +135,19 @@ def main():
 
     rel, d, im = load_sheet("cyberpunk")
     variant_benches(d, im, hd["cyberpunk"])
+    tiles.cyberpunk(d, im)
     for k, t in winter_willows().items():
         put(im, d, "Winter", k, t)
     save_sheet(rel, d, im)
 
     rel, d, im = load_sheet("future")
     im = seasons.future(d, im)
+    future.fix(d, im)
     variant_benches(d, im, hd["future"])
+    save_sheet(rel, d, im)
+
+    rel, d, im = load_sheet("country")
+    country.fix(d, im)
     save_sheet(rel, d, im)
 
     rel, d, im = load_sheet("japanese")
