@@ -1,26 +1,15 @@
 """Seasonal foliage for two style variants whose seasons looked the same.
 
-    python tools/variant-seasons/build.py
-
 - Japanese: adds a Summer group. Cherry and maple crowns (pink or red) turn to fresh summer
   green; trunks, pines and the azalea row of the forest atlas keep their colours.
 - Future: the Spring frames get lighter leaves with blossom, the Autumn frames turn the
   topiary amber and the lawn golden. Summer stays the shared art.
 
-Source images are read from git revision SOURCE_REV, so the build is repeatable.
-Bump the variant revision in game-code/v2-variants.js after a rebuild.
-Needs Python 3 with numpy and Pillow (WebP).
+Called from build.py, which loads and saves the sheets.
 """
-import io, json, os, subprocess
 import numpy as np
-from PIL import Image
 
-SOURCE_REV = "850cc17"
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-
-
-def git_bytes(path):
-    return subprocess.run(["git", "-C", ROOT, "show", f"{SOURCE_REV}:{path}"], check=True, capture_output=True).stdout
+from fixlib import crop, append
 
 
 def hsv(a):
@@ -97,56 +86,14 @@ def to_spring(t, rows=None, seed=1, blossoms=True, lawn=False):
     return t
 
 
-def load(variant):
-    rel = f"hibit-art/{variant}/"
-    d = json.loads(git_bytes(rel + "sprites.json"))
-    im = np.array(Image.open(io.BytesIO(git_bytes(rel + "sprites.webp"))).convert("RGBA")).astype(float)
-    return rel, d, im
-
-
-def save(rel, d, im):
-    Image.fromarray(np.clip(np.rint(im), 0, 255).astype("uint8"), "RGBA").save(
-        os.path.join(ROOT, rel, "sprites.webp"), "WEBP", lossless=True, quality=100, method=6)
-    compact = git_bytes(rel + "sprites.json").startswith(b'{"shared":{')
-    with open(os.path.join(ROOT, rel, "sprites.json"), "w") as f:
-        json.dump(d, f, separators=(",", ":") if compact else None)
-
-
-def crop(im, r):
-    x, y, w, h = r
-    return im[y:y + h, x:x + w]
-
-
-def append(im, d, groups):
-    """Pack new frames ({group: {key: tile}}) in rows under the existing sheet and record them in the JSON."""
-    W = im.shape[1]; x = y = rowh = 0; rects = []
-    items = [(g, k, t) for g, tiles in groups.items() for k, t in tiles.items()]
-    for g, k, t in sorted(items, key=lambda it: -it[2].shape[0]):
-        h, w = t.shape[:2]
-        if x + w > W:
-            x = 0; y += rowh + 2; rowh = 0
-        rects.append((g, k, t, x, y)); x += w + 2; rowh = max(rowh, h)
-    top = im.shape[0] + 2
-    out = np.zeros((top + y + rowh, W, 4)); out[:im.shape[0]] = im
-    for g, k, t, rx, ry in rects:
-        h, w = t.shape[:2]
-        out[top + ry:top + ry + h, rx:rx + w] = t
-        d.setdefault(g, {})[k] = [rx, top + ry, w, h]
-    return out
-
-
-def japanese():
-    rel, d, im = load("japanese")
+def japanese(d, im):
     keys = ["forest-canopies", "woodland-birch-0", "woodland-birch-1", "woodland-willow-0", "woodland-willow-1",
             "birch", "willow", "cherryBlossom", "oak"]
     tiles = {k: to_summer(crop(im, d["shared"][k]), limit_rows=280 if k == "forest-canopies" else None) for k in keys}
-    out = append(im, d, {"Summer": tiles})
-    save(rel, d, out)
-    print("japanese: Summer group with", len(keys), "frames")
+    return append(im, d, {("Summer", k): t for k, t in tiles.items()})
 
 
-def future():
-    rel, d, im = load("future")
+def future(d, im):
     trees = ["woodland-birch-0", "woodland-birch-1", "woodland-willow-0", "woodland-willow-1", "birch", "willow", "pine", "oak"]
     for i, k in enumerate(trees + ["forest-canopies", "grass"]):
         src = crop(im, d["shared"][k])
@@ -157,11 +104,6 @@ def future():
             im[y:y + h, x:x + w] = fn(src)
     # village trees draw the forest's own topiary cells ("redwood-<i>"), which had no seasonal frames
     cells = {f"redwood-{i}": crop(im, d["shared"][f"redwood-{i}"]).copy() for i in range(12)}
-    im = append(im, d, {"Spring": {k: to_spring(t, None, seed=40 + i) for i, (k, t) in enumerate(cells.items())},
-                        "Autumn": {k: to_autumn(t, None) for k, t in cells.items()}})
-    save(rel, d, im)
-    print("future: Spring and Autumn foliage")
-
-
-if __name__ == "__main__":
-    japanese(); future()
+    frames = {("Spring", k): to_spring(t, None, seed=40 + i) for i, (k, t) in enumerate(cells.items())}
+    frames.update({("Autumn", k): to_autumn(t, None) for k, t in cells.items()})
+    return append(im, d, frames)

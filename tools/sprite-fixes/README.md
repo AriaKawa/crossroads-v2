@@ -1,0 +1,17 @@
+# Sprite fixes from the art audit
+
+`python tools/sprite-fixes/build.py` rebuilds every sprite changed after the December art audit. It always
+starts from the art at git revision `850cc17` (see `fixlib.py`), so running it again gives the same files.
+It needs Python 3 with numpy, scipy and Pillow (WebP).
+
+| Module | What it fixes |
+| --- | --- |
+| `seasons.py` | Japanese summer foliage (green, not cherry pink); Future spring blossom and autumn amber, including the village topiary cells |
+| `wolves.py` | The flat placeholder wolf becomes Rat City's painted wolf in Pixel V2, with a pale winter coat; CandyLand gets a green gummy wolf |
+| `benches.py` | Clean CandyLand, Cyberpunk and Future HD benches recoloured from the base bench; pixel side and back benches drawn from the HD views |
+| `candy.py` | CandyLand trees, lamp, bushes and deer the frame cut flat are rounded and outlined; chocolate pond brush tile |
+
+The script also repacks the Pixel V2 boot atlas (`tools/pack-scene.py`). After a rebuild, bump the cache keys
+that point at the changed files: the variant `revision` in `game-code/v2-variants.js`, the season sheet `?v=`
+in `game-code/pixel-seasons-v2.js`, `bench-hd.png?v=` and the wolf `?v=` in `game-code/index-v2jp-1.js`, and
+`village-sprites.png?v=` in `game-code/rat-village-art.js`.

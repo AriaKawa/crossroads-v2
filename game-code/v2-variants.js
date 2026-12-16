@@ -5,11 +5,11 @@ import {loadPixelBuildings} from "./pixel-buildings-3.js?v=winter-1";
 // Japanese-only version, kept for pages still running older bundles.)
 const KEY = "crossroads-v2-variant";
 const VARIANTS = {
-  candyland: {style: "candyland", root: "../hibit-art/candyland/", revision: "cl-1", buildings: "cl", forestShadow: .56},
+  candyland: {style: "candyland", root: "../hibit-art/candyland/", revision: "cl-2", buildings: "cl", forestShadow: .56},
   japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-8", buildings: "jp"},
   storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8", buildings: "sb", trees: 12, forestShadow: .4},
   country: {style: "country", root: "../hibit-art/country/", revision: "ct-3", buildings: "ct"},
-  cyberpunk: {style: "cyberpunk", root: "../hibit-art/cyberpunk/", revision: "cp-4", buildings: "cp"},
+  cyberpunk: {style: "cyberpunk", root: "../hibit-art/cyberpunk/", revision: "cp-5", buildings: "cp"},
   future: {style: "future", root: "../hibit-art/future/", revision: "ft-2", buildings: "ft", trees: 12, forestShadow: .5},
 };
 const loading = {};

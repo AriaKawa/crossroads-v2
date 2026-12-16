@@ -20,7 +20,7 @@ export function loadPixelSeasons(onSheetProgress) {
     const manifest = await response.json();
     const seasons = manifest.seasons.filter(name => name !== "Summer");
     const images = await Promise.all(seasons.map(async name => {
-      const url = new URL(name.toLowerCase() + ".webp?v=paver-front-1", packRoot);
+      const url = new URL(name.toLowerCase() + ".webp?v=wolves-benches-1", packRoot);
       const image = await loadArtSheet(url, onSheetProgress && (fraction => onSheetProgress(name, fraction)));
       return [name, image];
     }));

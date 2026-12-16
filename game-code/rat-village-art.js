@@ -7,7 +7,7 @@ export function loadRatVillageArt() {
   return loading ??= (async () => {
     const root = new URL("../rat-city/hibit-art/", import.meta.url);
     const sheet = new Image();
-    sheet.src = new URL("village-sprites.png?v=1", root);
+    sheet.src = new URL("village-sprites.png?v=2", root);
     const [response] = await Promise.all([fetch(new URL("village-sprites.json?v=1", root)), sheet.decode()]);
     if (!response.ok) throw Error("Could not load the Rat City sprite catalog");
     const catalog = await response.json();
