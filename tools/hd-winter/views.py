@@ -12,12 +12,12 @@ from scipy import ndimage as ndi
 # set: {building, building family (name without its digits) or "*": (source view, door box x0, y0, x1, y1 in
 # that view's frame)}
 DOORS = {
-    "sb": {"*": ("tannery", (74, 85, 111, 135)), "hunter": ("hunter", (66, 95, 104, 123))},
+    "sb": {"*": ("tannery", (74, 85, 111, 135))},
     "base": {"*": ("lumber_N", (66, 79, 91, 113))},
     "cp": {"*": ("cottage3", (50, 117, 92, 153), "rect")},
     "ft": {"*": ("cottage2", (55, 76, 86, 123))},
     "cl": {"*": ("hunter", (69, 97, 101, 131))},
-    "ct": {"*": ("cottage2", (59, 88, 82, 124)), "hunter": ("hunter", (69, 96, 99, 127)),
+    "ct": {"*": ("cottage2", (59, 88, 82, 124)), "hunter": ("gatherer", (56, 42, 82, 86), "rect"),
            "farm": ("farm", (58, 68, 122, 118)), "gatherer3": ("farm", (58, 68, 122, 118)),
            "gatherer": ("gatherer", (57, 41, 81, 83)), "lumber": ("gatherer", (57, 41, 81, 83)),
            "tannery": ("tannery", (75, 51, 108, 101)), "roadwright": ("tannery", (75, 51, 108, 101)),
@@ -36,7 +36,8 @@ NEEDS = {
                               "tannery").split()},
 }
 SKIP = {
-    "sb": {"hunter3_E", "hunter3_W", "market_E", "market_W", "market_N", "fisher_E", "fisher_W", "well_E", "well_W",
+    # These elevations are filled by the hide rack or waterwheel. Keep the silhouette intact.
+    "sb": {"hunter2_E", "hunter2_W", "lumber3_E", "lumber3_W", "hunter3_E", "hunter3_W", "market_E", "market_W", "market_N", "fisher_E", "fisher_W", "well_E", "well_W",
            "well_N", "wolves_E", "wolves_N", "wolves_W", "wolves2_E", "wolves2_N", "wolves2_W", "wolves3_E",
            "wolves3_N", "wolves3_W"},
     "ct": {"market_E", "market_W", "market_N", "well_E", "well_W", "well_N", "wizard_E", "wizard_W", "wizard_N",
@@ -58,19 +59,64 @@ MARGIN = {"ft": 1}
 PORTHOLE_DOOR = {"ft"}
 # "set:view": door scale and its top-left corner in the frame, where the search would pick a poor spot
 OVERRIDES = {
-    "sb:lumber3_E": dict(scale=.6, x0=11, top=95),      # beside the waterwheel, not on it
-    "sb:lumber3_W": dict(scale=.55, x0=125, top=97),
     "base:paver_E": dict(scale=1, x0=49, top=78),      # under the window, on the wall above the plinth
     "base:paver_W": dict(scale=1, x0=47, top=78),
     "cp:fisher_N": dict(scale=.85, x0=68, top=72),      # on the hut's wall, not between its stilts
     "ft:hunter2_W": dict(scale=.9, x0=58, top=56),     # mirrors hunter2_E; the chest hides this porthole's edge
     "cl:paver_E": dict(scale=.85, x0=69, top=72),      # in the window's place: the wall beside it is too narrow
     "cl:paver_W": dict(scale=.85, x0=32, top=72),
-    "ct:cottage2_N": dict(scale=.85, x0=59, top=84),    # between the window pairs, not at the corner
     "ct:gatherer2_E": dict(scale=1, x0=52, top=75),     # the stall hides the wall base from the search
     "ct:gatherer2_W": dict(scale=1, x0=89, top=75),
     "ct:gatherer2_N": dict(scale=1, x0=88, top=77),
 }
+# Wall-specific thresholds. Each tuple is the horizontal centre of the door,
+# the last row above the foundation, and the scale relative to the donor door.
+# Keep side margins symmetrical even where the automatic search finds a prop.
+THRESHOLDS = {
+    "ct": {
+        "cottage2_N": (68, 121, .94), "cottage3_N": (91, 105, .89),
+        "cookhouse_N": (79, 101, 1), "fisher_N": (45, 100, .90),
+        "hunter_E": (76, 129, 1), "hunter_N": (86, 131, 1),
+        "hunter2_E": (74, 121, .91), "hunter2_N": (76, 121, .91),
+        "hunter3_E": (69, 122, .91), "hunter3_N": (112, 122, .91),
+        "cookhouse_E": (65, 102, 1), "cottage3_E": (49, 105, 1),
+    },
+    "sb": {
+        "hunter_E": (65, 124, .76), "hunter_N": (84, 125, .78),
+        "hunter2_N": (93, 142, .75), "hunter3_N": (103, 129, .74),
+        "farm_N": (83, 150, .59), "farm2_N": (92, 158, .52),
+        "farm3_N": (120, 160, .60), "cottage3_N": (69, 99, .68),
+        "lumber2_E": (81, 115, .82), "paver_W": (64, 107, .56),
+    },
+    "cl": {
+        "cottage_E": (50, 75, .93), "cottage_N": (52, 79, .89),
+        "cottage2_E": (63, 98, .91), "cottage2_N": (67, 107, .83),
+        "cottage3_E": (65, 104, .99), "cottage3_N": (69, 105, .96),
+        "farm_E": (66, 111, .79), "farm2_E": (88, 139, .72), "farm3_E": (106, 163, .74),
+        "hunter_E": (77, 122, .81), "hunter_N": (83, 132, .95),
+        "hunter2_E": (103, 107, .77), "hunter2_N": (91, 118, .95),
+        "hunter3_E": (132, 116, .83), "hunter3_N": (100, 127, .99),
+        "lumber_E": (41, 99, .78), "lumber2_E": (133, 90, .64), "lumber3_E": (140, 101, .72),
+        "tannery_E": (79, 120, .70), "roadwright_E": (85, 128, .75),
+        "architect_N": (38, 131, .77), "cookhouse_N": (130, 125, .75),
+    },
+}
+
+
+def threshold(name, key, width, door):
+    positions = THRESHOLDS.get(name, {})
+    reverse = key.endswith("_W") and key not in positions
+    entry = positions.get(key[:-1] + "E" if reverse else key)
+    if entry is None:
+        return OVERRIDES.get(name + ":" + key)
+    cx, bottom, scale = entry
+    if reverse:
+        cx = width - cx
+    h = max(8, round(door.shape[0] * scale))
+    w = round(door.shape[1] * h / door.shape[0])
+    return dict(scale=scale, x0=round(cx - w / 2), top=bottom - h)
+
+
 # "set:view": [(source view, window box in that view's frame, x0, top)]: windows for blank walls
 WINDOWS = {
     "ct:cottage2_E": [("cottage2", (26, 51, 58, 78), 42, 50)],
@@ -299,7 +345,7 @@ def apply(name, layout, out):
         side = key[-2:] in ("_E", "_W")
         if name in WALL_MIN_LUMA and side:
             pal = pal[pal @ np.array([.299, .587, .114]) > WALL_MIN_LUMA[name]]
-        o = OVERRIDES.get(name + ":" + key)
+        o = threshold(name, key, V.shape[1], door)
         if o:
             scale = o["scale"]; d = resize(door, max(8, round(door.shape[0] * scale)))
             x0, top = o["x0"], o["top"]
@@ -313,6 +359,10 @@ def apply(name, layout, out):
                 continue
             _, scale, x0, top, _ = spot
             d = resize(door, max(8, round(door.shape[0] * scale)))
+        # Leave space for the ground outline on the illustrated gables.
+        if name in ("cl", "ct", "sb"):
+            top = min(top, V.shape[0] - d.shape[0] - 5)
+        assert 0 <= top <= V.shape[0] - d.shape[0] and 0 <= x0 <= V.shape[1] - d.shape[1], (name, key)
         paste(V, d, x0, top)
         Wv = frame(out, frames["Winter"][key])
         paste(Wv, resize(winter_door, d.shape[0]), x0, top)

@@ -1,4 +1,4 @@
-import {loadPixelBuildings} from "./pixel-buildings-3.js?v=winter-2";
+import {loadPixelBuildings} from "./pixel-buildings-3.js?v=views-3";
 // Pixel V2 style variants (Japanese, Storybook, Country, CandyLand, Cyberpunk, Future): each is a sheet of sprites that replace Pixel V2 slots
 // of the same name and size, so the Pixel V2 ground, roads, lighting and seasons stay underneath.
 // Worker slots ("worker-<file>-<part>") replace the villagers' layers. (japanese-v2.js is the earlier,

@@ -34,3 +34,9 @@ door in the same spot. The same pass also:
 
 Cyberpunk's E/W views stay 3/4 corner projections (S/N are flat elevations): changing that
 needs those views redrawn, not a post-pass.
+
+## December 2026 art review
+
+The wall-specific placements in THRESHOLDS keep the sill on the ground and clear the windows, crates and trim. The same anchors apply in winter. Preserve the hide rack on Storybook hunter2 and the waterwheel on lumber3 in both side views (SKIP). These need hand-drawn entrances. Cyberpunk market and lumber2 side widths live in hibit-art/buildings-cp/sprites.json under views. Keep those adjustments when replacing a sheet.
+
+The art-r1 shop previews share a Pixel V2 comparison view. They use seed 31632, 12 seconds at 30 fps, 1280 × 960 VP9 and a 5.6 Mbps target. Capture metadata records the SHA-256 digest of the clip and the per-season simulation reference. Historical captures used different grid hashes. For these clips the reference is the unchanged 850cc17 game, sampled once per second using the same recorder. Each style must match its season on the reference.
