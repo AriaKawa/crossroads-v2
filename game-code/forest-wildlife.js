@@ -1,4 +1,4 @@
-import {japaneseSprite} from "./v2-variants.js?v=wild-3";
+import {japaneseSprite} from "./v2-variants.js?v=pixel-4";
 // Reserve two small glades before building shadow, canopy and sway caches.
 export function grazingSites(trees, rightEdge, rows, chunkSize) {
   const sites = [

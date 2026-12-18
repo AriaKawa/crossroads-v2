@@ -1,35 +1,42 @@
-# Crossroads V2 artwork and wildlife
+# Crossroads V2 art and wildlife
 
-This pass starts from the finished entrances and seasonal art in Git commit
-`9105d76cace66be77c66d9836c9a9cab5008eafd`. Keep that commit in the local history.
-Use Node and Sharp 0.34.5. From the repository root run these commands to
-compare the new sheets and their frame coordinates with the checked-in files.
+Pixel V2 is the visual reference. Compare every subject with the equivalent
+original asset. The original deer, wolf, forest animals, insects and high
+resolution building atlases each have different pixel grids.
+
+Use Node with Sharp 0.34.5 from the repository root. These two commands
+regenerate the current assets in memory and compare them with the files
+in the checkout.
 
 ```sh
-node tools/style-wildlife/wood.js
-node tools/style-wildlife/facades.js
-node tools/style-wildlife/wild.js
+node tools/style-wildlife/pixel-animals.js
+node tools/style-wildlife/surfaces.js
 ```
 
-Pass `--write` to any of the three scripts to regenerate its outputs. Check
-for newer art before replacing existing files. The previous art-polish and
-winter build tools target earlier versions of these atlases. Run those checks
-against the corresponding Git revision.
+- `pixel-animals.js` reads the original seasonal sprites. Each deer and
+  predator pose must have the same dimensions and color count as its
+  Pixel V2 reference. The woodland doe has 22 × 16 cells, rabbits 12 × 9,
+  birds 20 × 13, and insects 18 × 18. The 204 main animal frames have
+  opaque or transparent pixels only. Validate the layout in
+  `game-code/style-fauna.js` with the matching seven sheets in
+  `hibit-art/wildlife`. The older PNG concept sheets are kept as references.
+- `surfaces.js` uses the artwork at commit
+  `e7fb39e0ce24ee188c55a8a87b40f43ef8b5d264` for the style-specific
+  designs, their illustrated entrances, grounded trees and straight
+  Cyberpunk views. It matches texture scale and local pixel contrast
+  against the equivalent Pixel V2 slots. Keep that Git commit available.
+- Pass `--classic=<path to the original Windows hibit-art/classic folder>`
+  for the Windows-only Classic scenery. Its base files come from the
+  Windows release built from `9105d76`. The building sheets and wildlife
+  are included in the normal build.
+- Both commands accept `--to=<staging folder>` and `--write`. Without a
+  target, writing replaces the corresponding files in this checkout.
+  Publish frame coordinates, atlases and updated loading modules together.
+- `wood.js`, `facades.js` and the earlier art-polish tools target previous
+  versions of these sheets. Use those scripts on the original revision
+  when revisiting their drawings.
 
-- `wood.js` draws the trunk ends, reanchors all four seasons of Future trees
-  and rebuilds the two forest icons. The game places fewer crowns in Future.
-- `facades.js` trims exterior ink and builds the east and west Cyberpunk
-  elevations. Repacking changes the Cyberpunk frame coordinates, so deploy
-  the WebP and JSON together.
-- `wild.js` packs the original generated animal art from the three PNGs.
-  It draws the other wildlife and writes the frame layout into
-  `game-code/style-fauna.js`. Load this with the matching `hibit-art/wildlife`
-  files. Classic is available on Windows. CandyLand retains the main animals
-  in its original atlas. Pixel V2 keeps its built-in set.
-- Spring, summer and autumn use the common animal frames. The forest doe has
-  a winter row, and flyovers, hares and kits follow the existing seasonal rules.
-  Rat City continues to use its own sprites.
-
-The comparison board uses seed 31632. Check all four seasons plus switching
-back to Pixel V2 after another style to catch stale animal and canopy caches.
-Regenerate the affected seasonal shop recordings after changing the art.
+The comparison board uses seed 31632. Check all seasons, all four building
+directions, moving and stationary wildlife, then switch back to Pixel V2.
+Rat City has its own sprites. Keep the web and desktop shop recordings
+synchronized with any further artwork changes.

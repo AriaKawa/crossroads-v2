@@ -1,17 +1,17 @@
-import {loadStyleFauna} from "./style-fauna.js?v=wild-3";
-import {loadPixelBuildings} from "./pixel-buildings-3.js?v=wild-3";
+import {loadStyleFauna} from "./style-fauna.js?v=pixel-4";
+import {loadPixelBuildings} from "./pixel-buildings-3.js?v=pixel-4";
 // Pixel V2 style variants (Japanese, Storybook, Country, CandyLand, Cyberpunk, Future): each is a sheet of sprites that replace Pixel V2 slots
 // of the same name and size, so the Pixel V2 ground, roads, lighting and seasons stay underneath.
 // Worker slots ("worker-<file>-<part>") replace the villagers' layers. (japanese-v2.js is the earlier,
 // Japanese-only version, kept for pages still running older bundles.)
 const KEY = "crossroads-v2-variant";
 const VARIANTS = {
-  candyland: {style: "candyland", root: "../hibit-art/candyland/", revision: "cl-2", buildings: "cl", forestShadow: .56},
-  japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-9", buildings: "jp"},
-  storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8", buildings: "sb", trees: 12, forestShadow: .4},
-  country: {style: "country", root: "../hibit-art/country/", revision: "ct-4", buildings: "ct"},
-  cyberpunk: {style: "cyberpunk", root: "../hibit-art/cyberpunk/", revision: "cp-6", buildings: "cp"},
-  future: {style: "future", root: "../hibit-art/future/", revision: "ft-4", buildings: "ft", trees: 12, forestShadow: .5},
+  candyland: {style: "candyland", root: "../hibit-art/candyland/", revision: "cl-2-pixel4", buildings: "cl", forestShadow: .56},
+  japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-9-pixel4", buildings: "jp"},
+  storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8-pixel4", buildings: "sb", trees: 12, forestShadow: .4},
+  country: {style: "country", root: "../hibit-art/country/", revision: "ct-4-pixel4", buildings: "ct"},
+  cyberpunk: {style: "cyberpunk", root: "../hibit-art/cyberpunk/", revision: "cp-6-pixel4", buildings: "cp"},
+  future: {style: "future", root: "../hibit-art/future/", revision: "ft-4-pixel4", buildings: "ft", trees: 12, forestShadow: .5},
 };
 const loading = {};
 const sheets = {};
@@ -82,7 +82,9 @@ export function loadJapaneseArt(name = variant || "japanese") {
       }
       decoded[group] = images;
     }
-    Object.assign(decoded.shared, fauna);
+    for (const [season, images] of Object.entries(fauna)) {
+      Object.assign(decoded[season] ??= {}, images);
+    }
     sheets[name] = decoded;
   })().catch(error => { loading[name] = undefined; throw error; });
 }
@@ -102,6 +104,12 @@ export function japaneseView(base, season) {
   if (!cache) views.set(base, cache = {});
   if (cache[variant]) return cache[variant];
   const sprites = seasonFrames(season);
+  // Future has snowy crowns but no separate snow ground. Keep Pixel V2's
+  // winter ground and plants instead of falling back to summer grass.
+  if (variant === "future" && season === "Winter") {
+    delete sprites.grass;
+    delete sprites.flowers;
+  }
   const scene = {...base.scene};
   let animals = base.animals;
   for (const [key, sprite] of Object.entries(sprites)) {
