@@ -1,4 +1,4 @@
-import {lastLight,traceLastLightRoads,LAST_LIGHT_MS} from "./last-light.js?v=light-1";
+import {lastLight,traceLastLightRoads,LAST_LIGHT_MS} from "./last-light.js?v=routes-2";
 import {pathFloor, paintPathBanks} from "./path-depth.js?v=paths-1";
 import {loadPixelScene} from "./load-art-sheet.js";
 import "./ivory-upgrades.js?v=one-click-upgrades-1";

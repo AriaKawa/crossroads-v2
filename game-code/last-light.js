@@ -1,6 +1,6 @@
 // Crossroads V2 • Last Light. All timing in ms. The board is frozen after
 // the loss camera settles. No extra render targets are allocated during play.
-export const LAST_LIGHT_MS = 6850;
+export const LAST_LIGHT_MS = 5950;
 const tones = {
   base: [-6, 0.6, 9],  // blue slate
   ck:   [ 1, 1,  0],    // neutral graphite
@@ -201,22 +201,202 @@ function* lossScene(picture,layers,D,w,h,tone) {
    const f=table[m],g=table[m+512&262143];
    return (f+(table[r]-f)*a)*(1-b)+(g+(table[r+512&262143]-g)*a)*b;
  }
- // First arrive along actual streets, then spread through slower, uneven soil.
+ // The road mask comes from the game's actual streets and driveways. Only
+ // occupied cells can pass the infection along a road, including at bends.
  const P=W*H,dist=new Float32Array(P).fill(1e7),cost=new Float32Array(P);
  const river=new Uint8Array(P),road=new Uint8Array(P),vein=new Uint8Array(P);
+ const tile=Math.max(14,Math.min(84,layers.view.s*W/layers.view.w));
+ const unit=Math.max(.32,Math.min(1.12,tile/64));
+ const step=Math.max(2,Math.round(tile/20)),cols=Math.ceil(W/step),rows=Math.ceil(H/step);
+ const cells=cols*rows,street=new Uint8Array(cells),pace=new Float32Array(cells);
+ const cell=(x,y)=>Math.floor(x/step)+Math.floor(y/step)*cols;
+ const aimX=W*.48/step,aimY=H*.56/step;
+ let source=-1,best=Infinity;
+ const lanes=[];
  for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k++){
    if((k&16383)===0)yield;
    const i=4*(x+y*w)*D,r=picture[i],g=picture[i+1],b=picture[i+2];
    river[k]=b>125&&g>120&&b-r>23&&g-r>22;
-   road[k]=layers.roads[i+3]>90;
-   cost[k]=road[k] ? .42:river[k]?1.32:Math.max(.36,1+noise(x,y,74)*.79+noise(x,y,26)*.91+noise(x,y,9)*.72+rand()*.26);
-   if(y===H-1)dist[k]=Math.abs(x-W*.46)*Math.min(.69,.44*H/W)+18*noise(x,y,53);
+   if(layers.roads[i+3]>90){
+     road[k]=1;
+     const c=cell(x,y);
+     if(street[c])continue;
+     street[c]=1;lanes.push(c);
+     const d=(c%cols-aimX)**2+(Math.floor(c/cols)-aimY)**2;
+     if(d<best){source=c;best=d;}
+     // Sections alternate between fast runs and brief stalls.
+     pace[c]=.32+2.65*clamp(.46+noise(x,y,tile*.82)*1.6+noise(x,y,tile*.22))**2;
+   }
+ }
+ // A distance-ordered queue lets forks race independently without shortcuts
+ // through a field. Disconnected towns get a fresh outbreak on their own road.
+ const clock=new Float64Array(cells).fill(Infinity),heap=[];
+ function offer(c,d){
+   if(clock[c]<=d)return;
+   clock[c]=d;
+   let j=heap.length;
+   while(j){
+     const parent=(j-1)>>1;
+     if(heap[parent].d<=d)break;
+     heap[j]=heap[parent];j=parent;
+   }
+   heap[j]={c,d};
+ }
+ function take(){
+   const first=heap[0],tail=heap.pop();
+   if(heap.length){
+     let j=0;
+     while(2*j+1<heap.length){
+       let a=2*j+1;
+       if(a+1<heap.length&&heap[a+1].d<heap[a].d)a++;
+       if(heap[a].d>=tail.d)break;
+       heap[j]=heap[a];j=a;
+     }
+     heap[j]=tail;
+   }
+   return first;
+ }
+ if(source<0){
+   source=cell(Math.floor(W/2),Math.floor(H/2));
+   lanes.push(source);
+ }
+ let visits=0;
+ for(const start of [source,...lanes]){
+   if(isFinite(clock[start]))continue;
+   const branch=[];
+   offer(start,0);
+   let reach=1;
+   while(heap.length){
+     if((visits++&2047)===0)yield;
+     const {c,d}=take();
+     if(d!==clock[c])continue;
+     branch.push(c);
+     reach=Math.max(reach,d);
+     const x=c%cols,y=Math.floor(c/cols);
+     for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+       if(x+i<0||x+i>=cols||y+j<0||y+j>=rows)continue;
+       const n=c+i+j*cols;
+       if(street[n])offer(n,d+(i&&j?1.414:1)*pace[n]);
+     }
+   }
+   const onset=start===source?590:1030+rand()*1100;
+   const duration=Math.min(3010-onset,reach*step*302/tile);
+   for(const c of branch)clock[c]=onset+duration*clock[c]/reach;
+ }
+ // Label the verge of each street. Nearest-road lookup is for dispatching
+ // bites and sparks only. It never controls the shape of the dead ground.
+ const nearest=new Int32Array(cells).fill(-1),gap=new Float32Array(cells).fill(1e7);
+ for(const c of lanes){nearest[c]=c;gap[c]=0;}
+ function borrow(c,n,d){
+   if(gap[n]+d<gap[c]){gap[c]=gap[n]+d;nearest[c]=nearest[n];}
+ }
+ for(let i=0;i<2;i++){
+   const dir=i?-1:1;
+   for(let c=i?cells-1:0;c>=0&&c<cells;c+=dir){
+     if((c&32767)===0)yield;
+     const x=c%cols,y=c-dir*cols;
+     if(x-dir>=0&&x-dir<cols)borrow(c,c-dir,1);
+     if(y>=0&&y<cells){
+       borrow(c,y,1);
+       if(x)borrow(c,y-1,1.414);
+       if(x<cols-1)borrow(c,y+1,1.414);
+     }
+   }
+ }
+ // Separate outbreaks start in little groups of trees, livestock and crops.
+ // A distant copse can be hit before the next one over, leaving living islands.
+ const pockets=new Map(),sprites=[null];
+ function pocket(x,y){
+   const pitch=tile*1.55;
+   const key=Math.floor((x+noise(x,y,tile)*tile*.81)/pitch)+8192*Math.floor((y+noise(y,x,tile)*tile*.81)/pitch);
+   let group=pockets.get(key);
+   if(!group){
+     const c=cell(x,y),r=clock[nearest[c]],blocks=gap[c]*step/tile;
+     const t=Math.min(3060,r*.68+360+Math.min(650,blocks*168))+rand()*870;
+     group={t,items:[]};pockets.set(key,group);
+   }
+   return group;
+ }
+ function bite(x,y,t){
+    const k=Math.floor(x)+W*Math.floor(y);
+    dist[k]=Math.min(t,dist[k]);
+ }
+ for(const item of layers.records){
+   const {x0,x1,y0,y1,name,id,structure}=item;
+   const cx=(x0+x1)/(2*D),foot=y1/D,height=(y1-y0+1)/D,size=(x1-x0+1)/D;
+   const tree=/^canvas(33x39|64x72|35x48)|tree|pine|deciduous/i.test(name)||(!structure&&height>=size*1.1&&height>=9&&name.startsWith("canvas")),crop=name==='canvas22x18', fence=name==='fence-atlas.png',worker=name.includes('-body')||name.includes('-tool')||name.includes('-rod'),animal=name.includes('animal')||name==='canvas44x32';
+   const c=cell(cx,foot),r=clock[nearest[c]],blocks=gap[c]*step/tile;
+   const anchor=r+Math.min(700,blocks*260),delay=structure?40+rand()*267:35+rand()*210;
+   const span=structure?152+rand()*110:tree?89+rand()*84:crop?69+rand()*54:worker||animal?104:Math.min(166,58+height*2.4);
+   const s={cx,foot,height,size,structure,tree,crop,fence,worker,animal,anchor,delay,span,twist:rand()*11,name};
+   if(worker){
+     const partner=sprites.slice(-9).find(a=>a&&a.worker&&a.name.split('-')[0]===name.split('-')[0]&&Math.abs(a.cx-cx)<14&&Math.abs(a.foot-foot)<22);
+     if(partner){sprites[id]=partner;continue;}
+   }
+   sprites[id]=s;
+   if(structure)continue;
+   if(blocks<.40){
+     bite(cx,foot,s.anchor+s.delay+275);
+   }else{
+     pocket(cx,foot).items.push(s);
+   }
+ }
+ // Stagger neighbouring doorways even if two branches arrive on the same frame.
+ const houses=sprites.filter(s=>s?.structure).sort((a,b)=>a.anchor+a.delay-b.anchor-b.delay);
+ let previous=0;
+ const interval=Math.min(54,2550/Math.max(1,houses.length));
+ for(const s of houses){
+   s.anchor=Math.min(4370,Math.max(previous+interval,s.anchor+s.delay));
+   s.delay=0;
+   previous=s.anchor;
+   bite(s.cx,s.foot,s.anchor+245);
+ }
+ // Pass the bite from one sprite to a nearby neighbour. Dense fields split
+ // into parallel chains. Without this limit a large farm would stall the end.
+ for(const {t,items} of pockets.values()){
+   let cursor=0;
+   while(items.length){
+     let next=rand()*items.length|0,hit=t+rand()*273;
+     for(let count=0;items.length&&count<9;count++){
+       const s=items[next];
+       items[next]=items[items.length-1];items.pop();
+       hit=Math.max(hit,s.anchor-90);
+       s.anchor=Math.min(4460,hit);s.delay=0;
+       bite(s.cx,s.foot,s.anchor+85+rand()*205);
+       if(!items.length)break;
+       let closest=Infinity;
+       for(let j=0;j<items.length;j++){
+         const a=items[j];
+         const d=((a.cx-s.cx)**2+(a.foot-s.foot)**2)*(.59+rand());
+         if(d<closest){closest=d;next=j;}
+       }
+       hit+=33+rand()*65;
+     }
+     if((++cursor&31)===0)yield;
+   }
+ }
+ // Linger at the kerb before entering the soil. Additional delayed roots
+ // break up bare stretches independently, even outside the built-up town.
+ const patch=tile*1.19;
+ for(let y=0;y<H;y+=patch)for(let x=0;x<W;x+=patch){
+   const px=Math.min(W-1,x+rand()*patch),py=Math.min(H-1,y+rand()*patch);
+   bite(px,py,pocket(px,py).t+160+rand()*820);
+ }
+ for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k++){
+   if((k&16383)===0)yield;
+   const drift=noise(x,y,tile*.81);
+   if(road[k]){
+     dist[k]=clock[cell(x,y)]+1350+drift*1570;
+     cost[k]=24;
+   }else{
+     cost[k]=(river[k]?1560:1440)/tile*Math.max(.24,1+drift*.97+noise(x,y,tile*.29)*1.33+noise(x,y,7)*.97+rand()*.23);
+   }
  }
  function relax(k,dx,dy){
    const a=cost[k],l=k+dx,t=k+dy,q=t+dx,r=t-dx;
    dist[k]=Math.min(dist[k],dist[l]+.5*(a+cost[l]),dist[t]+.5*(a+cost[t]),dist[q]+.707*(a+cost[q]),dist[r]+.707*(a+cost[r]));
  }
- for(let pass=0;pass<4;pass++){
+ for(let pass=0;pass<2;pass++){
    for(let y=H-2;y>=0;y--){if((y&63)===0)yield;
      for(let k=y*W+1;k<(y+1)*W-1;k++)relax(k,-1,W);
      for(let k=(y+1)*W-2;k>y*W;k--)relax(k,1,W);
@@ -227,15 +407,20 @@ function* lossScene(picture,layers,D,w,h,tone) {
      for(let k=(y+1)*W-2;k>y*W;k--)relax(k,1,-W);
    }
  }
- // The veins taper toward the living tips. Routed downhill through the arrival field.
+ // Compress only late arrivals so even the last pockets have time to settle.
+ for(let k=0;k<P;k++){
+   if(dist[k]>4070)dist[k]=4070+810*(1-Math.exp((4070-dist[k])/930));
+ }
+ // The veins taper toward the living tips. Each fissure follows its local outbreak.
  function sample(x,y){return dist[Math.round(Math.max(0,Math.min(W-1,x)))+W*Math.round(Math.max(0,Math.min(H-1,y)))];}
  function root(x,y,length,thick,angle,fork){
    let a=angle,age=rand()*8;
    for(let j=0;j<length;j++){
      const k=Math.floor(y)*W+Math.floor(x);
      if(x<2||x>=W-2||y<2||y>=H-2)break;
-     const power=(.27+.73*Math.sqrt(fork?j/length:1-j/length))*thick;
+     const power=(.27+.73*Math.sqrt(1-j/length))*thick;
      const R=Math.ceil(power+1);
+     if(x<R||y<R||x>=W-R||y>=H-R)break;
      for(let i=-R;i<=R;i++)for(let u=-R;u<=R;u++){
        const q=k+i*W+u;
        const v=clamp(1.16-Math.sqrt(i*i+u*u)/(power+.57));
@@ -248,45 +433,22 @@ function* lossScene(picture,layers,D,w,h,tone) {
      }
      const target=Math.atan2(sample(x+6,y)-sample(x-6,y),sample(x,y+6)-sample(x,y-6));
      if(j%5===0)age=rand()*2-1;
-     a=a*(fork ? .66 : .88)+(fork ? .34:.12)*(Math.max(-1.27,Math.min(1.27,target))+age*.88)+(rand()-.5)*.52;
-     x+=Math.sin(a)*.95;y+=Math.cos(a)*(fork ? .95:-.95);
+     a+=Math.sin(target-a)*(fork ? .23 : .09)+age*.19+(rand()-.5)*.52;
+     x+=Math.sin(a)*.95;y+=Math.cos(a)*.95;
    }
  }
  const trunks=Math.max(14,Math.round(187*Math.pow(P/1012736,.78)));
  for(let i=0;i<trunks;i++){
    if(!(i%16))yield;
-   root(3+rand()*(W-6),3+rand()*(H-6),(55+rand()*133)*Math.min(1.13,Math.sqrt(P/650000)),.62+rand()*1.16,rand()-.5,true);
+   root(3+rand()*(W-6),3+rand()*(H-6),(55+rand()*133)*Math.min(1.13,Math.sqrt(P/650000)),.62+rand()*1.16,rand()*6.283,true);
  }
- const around=new Float32Array(P),times=new Float32Array(P),crumble=new Float32Array(P);
- let last=0;
- for(let k=0;k<P;k++)last=Math.max(last,dist[k]);
+ const times=new Float32Array(P),crumble=new Float32Array(P);
  for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k++){
    if((k&16383)===0)yield;
+   const grains=19*noise(x,y,2.4)+42*noise(x,y,5)+84*noise(x,y,15);
    const v=vein[k]/255;
-   const progress=1-y/(H-1);
-   const blend=.11+.51*clamp(W/H-.55);
-   const d=(1-blend)*dist[k]/last+blend*progress;
-   const grains=12*noise(x,y,2.4)+27*noise(x,y,5)+45*noise(x,y,15)+89*noise(x,y,39);
-   const wave=river[k]?42*Math.sin(Math.hypot(x-W*.29,y-H*.2)*.32+noise(x,y,19)):0;
-   around[k]=548+5170*d+grains+wave;
-   times[k]=around[k]-v*288-(road[k]?70:0);
+   times[k]=road[k]?clock[cell(x,y)]+grains*.4-v*55:Math.max(735,dist[k]+grains-v*515);
    crumble[k]=noise(x,y,2.3)*.8+noise(x,y,5.3)*.5+noise(x,y,14)*.58;
- }
- const unit=Math.max(.32,Math.min(1.12,layers.view.s*(w/layers.view.w)/D/64));
- const sprites=[null];
- for(const item of layers.records){
-   const {x0,x1,y0,y1,name,id,structure}=item;
-   const cx=(x0+x1)/(2*D),foot=y1/D,height=(y1-y0+1)/D,size=(x1-x0+1)/D;
-   const tree=/^canvas(33x39|64x72|35x48)|tree|pine|deciduous/i.test(name)||(!structure&&height>=size*1.1&&height>=9&&name.startsWith("canvas")),crop=name==='canvas22x18', fence=name==='fence-atlas.png',worker=name.includes('-body')||name.includes('-tool')||name.includes('-rod'),animal=name.includes('animal')||name==='canvas44x32';
-   let anchor=around[Math.min(P-1,Math.floor(foot)*W+Math.floor(cx))];
-   let delay=structure?95+rand()*125:tree?56+rand()*118:crop?rand()*104:worker||animal?70+rand()*62:rand()*58;
-   let span=structure?405+rand()*132:tree?248+rand()*128:crop?170+rand()*80:worker||animal?220:85+height*4;
-   let twist=rand()*11;
-   if(worker){
-     const partner=sprites.slice(-9).find(a=>a&&a.worker&&a.name.split('-')[0]===name.split('-')[0]&&Math.abs(a.cx-cx)<14&&Math.abs(a.foot-foot)<22);
-     if(partner){delay=partner.delay;span=partner.span;anchor=partner.anchor;twist=partner.twist;}
-   }
-   sprites[id]={cx,foot,height,size,structure,tree,crop,fence,worker,animal,anchor,delay,span,twist,name};
  }
  const tMap=new Uint16Array(N),alive=new Uint32Array(picture.buffer,picture.byteOffset,N).slice(),dead=new Uint32Array(N),grain=new Uint8Array(N),kind=new Uint8Array(N),core=new Uint8Array(N);
  const rgba=(r,g,b)=>255<<24|Math.max(0,Math.min(255,b))<<16|Math.max(0,Math.min(255,g))<<8|Math.max(0,Math.min(255,r));
@@ -305,16 +467,16 @@ function* lossScene(picture,layers,D,w,h,tone) {
      const u=(x/D-s.cx)/Math.max(1,s.size),z=clamp((s.foot-y/D)/s.height);
      const roots=Math.abs(u)*.45+Math.sin(x/D*.46+s.twist+y/D*.089)*.08;
      const f=s.fence?(.4*z+.6*(u+.5)):z*.84+roots*.60;
-     t=s.anchor+s.delay+s.span*clamp(f+wind*.40+noise(X,Y,1.2)*.11)+(s.structure&&r>218&&g>130&&g>b*1.24&&z<.56?112:0);
+     t=s.anchor+s.delay+s.span*clamp(f+wind*.40+noise(X,Y,1.2)*.11)+(s.structure&&r>218&&g>130&&g>b*1.24&&z<.56?66:0);
    }
-   t+=wind*(s?26:46)+(rand()-.5)*9;
+   t+=wind*(s?15:39)+(rand()-.5)*9;
    tMap[p]=Math.max(1,t);
    grain[p]=Math.max(0,Math.min(255,128+wind*185+(rand()-.5)*46));
    core[p]=v*255;
    kind[p]=type;
    const edge=Math.max(0,Math.min(1,((X/W-.5)*1.47)**2+((Y/H-.5)*1.41)**2));
    // Ash palette keeps the original stepped lighting and every original outline.
-   const cold=Math.min(246,Math.max(9,(L-76)*.955+56+(s?6:0)-v*21+wind*4))*(1-.23*edge);
+   const cold=Math.min(246,Math.max(9,(L-76)*.955+56+(s?6:road[k]?-21:0)-v*21+wind*4))*(1-.23*edge);
    const shade=Math.min(1,cold/44,(265-cold)/83);
    dead[p]=rgba(cold+tone[0]*shade,cold+tone[1]*shade,cold+tone[2]*shade);
    if(x%D===0 && y%D===0){
@@ -379,12 +541,12 @@ function* lossScene(picture,layers,D,w,h,tone) {
      const hold=clamp(1-Math.abs(a+48)/85);
      const stain=1+lead*.043+hold*.084,sat=1+lead*(k ? .52:.39);
      const bleach=clamp((a+11)/37),color=(1-bleach)*stain;
-     const black=(k===3||k===5 ? .62:.8)*clamp(1-Math.abs(a-34)/72);
+     const black=(k===2 ? .94:k===3||k===5 ? .69:.8)*clamp(1-Math.abs(a-34)/(k===2?111:72));
      const edge=clamp(1-Math.abs(a+8)/(k?17:10));
      const bright=clamp(1-Math.abs(a-86)/52);
      const ghost=clamp(1-Math.abs(a-178)/195);
-     const rim=(k ? .85:.5)*edge*(.69+n*.63+veins*.8);
-     const fog=bright*(.42+n*.14)+ghost*.14;
+     const rim=(k===2 ? 1.16:k ? .85:.5)*edge*(.69+n*.63+veins*.8);
+     const fog=bright*((k===2 ? .23 : .42)+n*.14)+ghost*.14;
      const q=(1-black),u=color*q*sat,v=(1-sat)*color*l*q,m=bleach*q;
      let R=red*u+v+(d&255)*m;
      let G=green*u+v+((d>>8)&255)*m;
