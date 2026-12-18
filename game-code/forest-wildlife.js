@@ -1,3 +1,4 @@
+import {japaneseSprite} from "./v2-variants.js?v=wild-3";
 // Reserve two small glades before building shadow, canopy and sway caches.
 export function grazingSites(trees, rightEdge, rows, chunkSize) {
   const sites = [
@@ -74,7 +75,7 @@ function groundSprite(kind,pose) {
   sprites.set(key,sprite);return sprite;
 }
 function drawGroundAnimal(ctx,kind,x,y,width,dir,pose,hop=0,doeSheet){
-  const im=doeSheet || groundSprite(kind,pose);
+  const im=doeSheet || japaneseSprite("fauna-"+kind) || groundSprite(kind,pose);
   const frameWidth=doeSheet ? im.width/3 : im.width;
   const frameHeight=doeSheet ? im.height/2 : im.height;
   const w=Math.max(1,Math.round(width)), h=Math.max(1,Math.round(w*frameHeight/frameWidth));
@@ -134,7 +135,8 @@ function birdSprite(kind,up){
 }
 function bird(ctx,kind,x,y,span,t,dir){
   const beat=Math.sin(t*(kind==="eagle"?.0026:kind==="goose"?.005:.012));
-  const im=birdSprite(kind,beat>(kind==="eagle"?.78:0));
+  const up=beat>(kind==="eagle"?.78:0);
+  const im=japaneseSprite("fauna-"+kind+(up?"-up":"-glide")) || birdSprite(kind,up);
   const w=Math.max(1,Math.round(span)),h=Math.max(1,Math.round(w*im.height/im.width));
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y));
   ctx.scale(dir,1);ctx.drawImage(im,-Math.floor(w/2),-Math.floor(h/2),w,h);ctx.restore();

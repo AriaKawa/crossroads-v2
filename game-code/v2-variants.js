@@ -1,4 +1,5 @@
-import {loadPixelBuildings} from "./pixel-buildings-3.js?v=art-r2";
+import {loadStyleFauna} from "./style-fauna.js?v=wild-3";
+import {loadPixelBuildings} from "./pixel-buildings-3.js?v=wild-3";
 // Pixel V2 style variants (Japanese, Storybook, Country, CandyLand, Cyberpunk, Future): each is a sheet of sprites that replace Pixel V2 slots
 // of the same name and size, so the Pixel V2 ground, roads, lighting and seasons stay underneath.
 // Worker slots ("worker-<file>-<part>") replace the villagers' layers. (japanese-v2.js is the earlier,
@@ -10,7 +11,7 @@ const VARIANTS = {
   storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8", buildings: "sb", trees: 12, forestShadow: .4},
   country: {style: "country", root: "../hibit-art/country/", revision: "ct-4", buildings: "ct"},
   cyberpunk: {style: "cyberpunk", root: "../hibit-art/cyberpunk/", revision: "cp-6", buildings: "cp"},
-  future: {style: "future", root: "../hibit-art/future/", revision: "ft-3", buildings: "ft", trees: 12, forestShadow: .5},
+  future: {style: "future", root: "../hibit-art/future/", revision: "ft-4", buildings: "ft", trees: 12, forestShadow: .5},
 };
 const loading = {};
 const sheets = {};
@@ -66,7 +67,7 @@ export function loadJapaneseArt(name = variant || "japanese") {
     const root = new URL(spec.root, import.meta.url);
     const sheet = new Image();
     sheet.src = new URL("sprites.webp?v=" + spec.revision, root);
-    const [response] = await Promise.all([fetch(new URL("sprites.json?v=" + spec.revision, root)), sheet.decode(),
+    const [response, fauna] = await Promise.all([fetch(new URL("sprites.json?v=" + spec.revision, root)), loadStyleFauna(name), sheet.decode(),
       name === "candyland" ? loadPixelBuildings(spec.buildings) : undefined]);
     if (!response.ok) throw Error("Could not load the " + name + " sprite catalog");
     const catalog = await response.json();
@@ -81,6 +82,7 @@ export function loadJapaneseArt(name = variant || "japanese") {
       }
       decoded[group] = images;
     }
+    Object.assign(decoded.shared, fauna);
     sheets[name] = decoded;
   })().catch(error => { loading[name] = undefined; throw error; });
 }
