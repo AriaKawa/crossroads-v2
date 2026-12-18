@@ -1,11 +1,12 @@
 import {loadStyleFauna} from "./style-fauna.js?v=pixel-4";
-import {loadPixelBuildings} from "./pixel-buildings-3.js?v=pixel-4";
-// Pixel V2 style variants (Japanese, Storybook, Country, CandyLand, Cyberpunk, Future): each is a sheet of sprites that replace Pixel V2 slots
+import {loadPixelBuildings} from "./pixel-buildings-3.js?v=roster-1";
+// Pixel V2 style variants (Japanese, Storybook, Country, CandyLand, Cyberpunk, Future, Classic): each is a sheet of sprites that replace Pixel V2 slots
 // of the same name and size, so the Pixel V2 ground, roads, lighting and seasons stay underneath.
 // Worker slots ("worker-<file>-<part>") replace the villagers' layers. (japanese-v2.js is the earlier,
 // Japanese-only version, kept for pages still running older bundles.)
 const KEY = "crossroads-v2-variant";
 const VARIANTS = {
+  classic: {style: "current", root: "../hibit-art/classic/", revision: "ck-1-pixel4", buildings: "ck", trees: 12, forestShadow: .52},
   candyland: {style: "candyland", root: "../hibit-art/candyland/", revision: "cl-2-pixel4", buildings: "cl", forestShadow: .56},
   japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-9-pixel4", buildings: "jp"},
   storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8-pixel4", buildings: "sb", trees: 12, forestShadow: .4},
@@ -20,7 +21,7 @@ const views = new Map();
 const brushUrls = new Map();
 let roles = {};
 
-try { const saved = localStorage.getItem(KEY); if (VARIANTS[saved]) variant = saved; } catch {}
+try { const saved = localStorage.getItem(KEY); if (Object.hasOwn(VARIANTS, saved)) variant = saved; else if (saved) localStorage.removeItem(KEY); } catch {}
 
 // True while any variant is on (the name is kept for the older call sites).
 export function isJapanese() {
@@ -68,7 +69,7 @@ export function loadJapaneseArt(name = variant || "japanese") {
     const sheet = new Image();
     sheet.src = new URL("sprites.webp?v=" + spec.revision, root);
     const [response, fauna] = await Promise.all([fetch(new URL("sprites.json?v=" + spec.revision, root)), loadStyleFauna(name), sheet.decode(),
-      name === "candyland" ? loadPixelBuildings(spec.buildings) : undefined]);
+      (name === "classic" || name === "candyland") ? loadPixelBuildings(spec.buildings) : undefined]);
     if (!response.ok) throw Error("Could not load the " + name + " sprite catalog");
     const catalog = await response.json();
     const decoded = {};
@@ -178,7 +179,7 @@ export function forestShadowScale() {
   return VARIANTS[variant]?.forestShadow ?? 1;
 }
 
-// Gold purchases: the redrawn V2 styles (Japanese, Storybook, Country, CandyLand, Cyberpunk, Future) unlock with banked gold, a late-game goal.
+// Gold purchases: the redrawn V2 styles (Japanese, Storybook, Country, CandyLand, Cyberpunk, Future, Classic) unlock with banked gold, a late-game goal.
 // Playtested 2026-12-09 with the balance bot: a full Guildhall costs ~12M; afterwards a steady player banks
 // ~1.2M a run (~4.6M an hour) and a quick one ~2.9M (~8.4M an hour), so 20M is 2-5 hours of late play.
 const GOLD_KEY = "crossroads-v2-gold-styles";
@@ -186,7 +187,7 @@ export const GOLD_STYLE_PRICE = 20_000_000;
 function goldList() {
   try {
     const list = JSON.parse(localStorage.getItem(GOLD_KEY) || "[]");
-    return Array.isArray(list) ? list.filter(id => typeof id === "string") : [];
+    return Array.isArray(list) ? list.filter(id => !!v2VariantForStyle(id)) : [];
   } catch { return []; }
 }
 export function goldStyleOwned(style) {

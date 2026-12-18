@@ -502,7 +502,7 @@ html[data-look=hibit] .purchase-account input:not([type=checkbox]) {
    Border-image width is paint-only, so changing the rim does not move controls. */
 html[data-look=hibit] #app #overlay :is(.sheet.panel-sheet,.sheet.compact-fair) {
   background:#302116;
-  border-image:url("../assets/packs/minimal/ui/carved-panel.webp") 10% fill / 24px stretch;
+  border-image:url("../hibit-art/interface/shared-carved-panel.webp") 10% fill / 24px stretch;
   border-radius:0;
 }
 html[data-look=hibit] #app #overlay .sheet.compact-fair {
@@ -653,6 +653,27 @@ html[data-look=hibit] #app #overlay .block-tree .block-switch input+span::after 
 html[data-look=hibit] #app #overlay .block-tree .block-switch input:checked+span::after {
   content:"✓ On";color:#f0cf90;
 }
+
+/* Keep the featured style and both paging arrows accessible on phones. */
+@media (max-width:700px) and (orientation:portrait) {
+ html[data-look=hibit] #app #overlay .sheet.panel-sheet.market-shop {gap:6px;padding:6px 9px 10px}
+ html[data-look=hibit] #app #overlay .market-shop .market-layout {display:grid;grid-template-columns:1fr;gap:6px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-heading {min-height:42px;margin-bottom:0;padding:0 5px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-heading h2 {font-size:clamp(19px,6vw,25px);padding:0 0 0 6px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-feature>.shop-frame {width:min(66vw,23dvh);margin:auto}
+ html[data-look=hibit] #app #overlay .market-shop .shop-feature h3 {margin:4px 0;font-size:19px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-collection {gap:4px 6px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-browser {gap:2px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-style {gap:2px;padding:3px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-style .shop-frame {width:min(29vw,12dvh);margin-inline:auto}
+ html[data-look=hibit] #app #overlay .market-shop .shop-style-name {font-size:13px;margin:0;line-height:16px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-equipped {font-size:11px;line-height:14px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-arrow {min-height:32px;padding:0 10px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-actions {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-actions button {font-size:14px;padding:6px 4px!important;min-height:36px}
+ html[data-look=hibit] #app #overlay .market-shop .shop-gold {margin:2px auto;font-size:13px}
+}
+
 /* The sandbox panel sits in the top-left corner, so the help button moves to the top-right there. */
 html #app:has(#sandbox-controls:not([hidden])) .global-help {
   left:auto!important; right:max(12px,env(safe-area-inset-right))!important;

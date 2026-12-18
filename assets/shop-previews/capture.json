@@ -1,86 +1,58 @@
 [
   {
-    "style": "minimal",
-    "seed": 31632,
-    "firstColumn": 2,
-    "firstRow": 13,
-    "rows": 4,
-    "columns": 4,
-    "clip": {
-      "x": 606,
-      "y": 709,
-      "width": 212,
-      "height": 212
-    }
-  },
-  {
-    "style": "rounded",
-    "seed": 31632,
-    "firstColumn": 2,
-    "firstRow": 13,
-    "rows": 4,
-    "columns": 4,
-    "clip": {
-      "x": 606,
-      "y": 709,
-      "width": 212,
-      "height": 212
-    }
+    "style": "hibit",
+    "file": "pixel-v2-market.webp",
+    "width": 672,
+    "height": 424,
+    "seed": 31632
   },
   {
     "style": "current",
-    "seed": 31632,
-    "firstColumn": 2,
-    "firstRow": 13,
-    "rows": 4,
-    "columns": 4,
-    "clip": {
-      "x": 606,
-      "y": 709,
-      "width": 212,
-      "height": 212
-    }
+    "file": "classic-ck1-market.webp",
+    "width": 672,
+    "height": 424,
+    "seed": 31632
   },
   {
-    "style": "japanese",
-    "seed": 31632,
-    "firstColumn": 2,
-    "firstRow": 13,
-    "rows": 4,
-    "columns": 4,
-    "clip": {
-      "x": 606,
-      "y": 709,
-      "width": 212,
-      "height": 212
-    }
+    "style": "japanese2",
+    "file": "japanese2-market.webp",
+    "width": 672,
+    "height": 424,
+    "seed": 31632
+  },
+  {
+    "style": "storybook-hollow2",
+    "file": "storybook-hollow2-market.webp",
+    "width": 672,
+    "height": 424,
+    "seed": 31632
+  },
+  {
+    "style": "country",
+    "file": "country-market.webp",
+    "width": 672,
+    "height": 424,
+    "seed": 31632
+  },
+  {
+    "style": "candyland",
+    "file": "candyland-cl1-market.webp",
+    "width": 672,
+    "height": 424,
+    "seed": 31632
   },
   {
     "style": "cyberpunk",
-    "seed": 31632,
-    "firstColumn": 2,
-    "firstRow": 13,
-    "rows": 4,
-    "columns": 4,
-    "clip": {
-      "x": 606,
-      "y": 709,
-      "width": 212,
-      "height": 212
-    }
+    "file": "cyberpunk-cp2-market.webp",
+    "width": 672,
+    "height": 424,
+    "seed": 31632
   },
   {
-    "style": "storybook-hollow",
-    "seed": 31632,
-    "firstColumn": 2,
-    "firstRow": 13,
-    "rows": 4,
-    "columns": 4,
-    "clip": {
-      "x": 606,
-      "y": 709,
-      "width": 212,
-      "height": 212
-    }
+    "style": "future",
+    "file": "future-ft1-market.webp",
+    "width": 672,
+    "height": 424,
+    "seed": 31632
   }
 ]
