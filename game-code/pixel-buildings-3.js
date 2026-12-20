@@ -14,7 +14,7 @@ const roots = {
   cp: new URL("../hibit-art/buildings-cp/", import.meta.url),
   ft: new URL("../hibit-art/buildings-ft/", import.meta.url),
 };
-const REVISION = {ck: "toy-5", cl: "hd-cl-pixel4", base: "hd-5", jp: "hd-jp-pixel4", sb: "hd-sb-pixel4", ct: "hd-ct-pixel4", cp: "hd-cp-pixel4", ft: "hd-ft-pixel4"}; // rebuilt by tools/hd-winter (snow on roofs only, entrances on facing views)
+const REVISION = {ck: "toy-5", cl: "hd-cl-thin1", base: "hd-5-thin1", jp: "hd-jp-thin1", sb: "hd-sb-thin1", ct: "hd-ct-thin1", cp: "hd-cp-thin1", ft: "hd-ft-thin1"}; // rebuilt by tools/hd-winter (snow on roofs only, entrances on facing views)
 const loading = {};
 const catalogs = {};
 let allowed = () => true;
