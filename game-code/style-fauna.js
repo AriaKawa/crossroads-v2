@@ -132,7 +132,7 @@ const layout = {
 
 export async function loadStyleFauna(name) {
   const image = new Image();
-  image.src = new URL("../hibit-art/wildlife/" + name + ".webp?v=pixel-4", import.meta.url);
+  image.src = new URL("../hibit-art/wildlife/" + name + ".webp?v=" + (name === "classic" ? "pixel-5" : "pixel-4"), import.meta.url);
   await image.decode();
   const parts = {};
   const catalog = name === "future" ? layout.future : layout.standard;
