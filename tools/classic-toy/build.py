@@ -124,6 +124,7 @@ def main():
         g["cobbleRoad"] = S.cobble(season)
         g["lamp"] = S.fit(S.lamp(), base["lamp"])
         g["undergrowth"] = S.fit(S.undergrowth(season), base["undergrowth"])
+        g["forestFloor"] = S.rockbed(season)
         if season != "Winter":
             g["earth"] = S.earth(season)
             g["flowers"] = S.fit(S.flowers(season), base["flowers"])

@@ -235,6 +235,29 @@ def cobble(season):
     return downsample(img)
 
 
+ROCKBED = {"Spring": (170, 140, 98), "Summer": (166, 134, 92), "Autumn": (172, 132, 88), "Winter": (230, 236, 244)}
+
+
+def rockbed(season):
+    """The rock-bed lot decoration: flat soil with a few chunky outlined
+    stones. The game draws it over the whole tile (as 'forestFloor')."""
+    from kit import Canvas
+    W = 120
+    base = ROCKBED[season]
+    img = flat_tile(W, W, base, [("dot", 10), ("pebble", 6)], seed=11,
+                    mark_color=tone(base, 1) if season != "Winter" else P["ice"])
+    c = Canvas(W, W)
+    stone, cap = (150, 146, 140), (186, 182, 174)
+    for cx, cy, rx, ry in ((36, 44, 19, 14), (80, 34, 14, 11), (74, 80, 22, 15), (30, 88, 11, 8), (100, 66, 8, 6)):
+        c.ellipse(cx, cy, rx, ry, stone)
+        top = P["snow"] if season == "Winter" else cap
+        c.clip_shade(lambda d, k, cx=cx, cy=cy, rx=rx, ry=ry: d.ellipse(
+            [(cx - rx * .8) * k, (cy - ry * 1.1) * k, (cx + rx * .6) * k, (cy + ry * .15) * k], fill=255), top)
+    stones = c.finish(outline=1.4)
+    img.alpha_composite(stones)
+    return img
+
+
 # ------------------------------------------------------------------ props
 
 def bbox(img):

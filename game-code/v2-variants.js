@@ -6,7 +6,7 @@ import {loadPixelBuildings} from "./pixel-buildings-3.js?v=toy-1";
 // Japanese-only version, kept for pages still running older bundles.)
 const KEY = "crossroads-v2-variant";
 const VARIANTS = {
-  classic: {style: "current", root: "../hibit-art/classic/", revision: "toy-3", buildings: "ck", trees: 12, forestShadow: .52, smooth: true},
+  classic: {style: "current", root: "../hibit-art/classic/", revision: "toy-4", buildings: "ck", trees: 12, forestShadow: .52, smooth: true},
   candyland: {style: "candyland", root: "../hibit-art/candyland/", revision: "cl-2-pixel4", buildings: "cl", forestShadow: .56},
   japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-10-pixel4", buildings: "jp"},
   storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8-pixel4", buildings: "sb", trees: 12, forestShadow: .4},
