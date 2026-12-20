@@ -1,12 +1,12 @@
-import {loadStyleFauna} from "./style-fauna.js?v=pixel-4";
-import {loadPixelBuildings} from "./pixel-buildings-3.js?v=roster-1";
+import {loadStyleFauna} from "./style-fauna.js?v=toy-1";
+import {loadPixelBuildings} from "./pixel-buildings-3.js?v=toy-1";
 // Pixel V2 style variants (Japanese, Storybook, Country, CandyLand, Cyberpunk, Future, Classic): each is a sheet of sprites that replace Pixel V2 slots
 // of the same name and size, so the Pixel V2 ground, roads, lighting and seasons stay underneath.
 // Worker slots ("worker-<file>-<part>") replace the villagers' layers. (japanese-v2.js is the earlier,
 // Japanese-only version, kept for pages still running older bundles.)
 const KEY = "crossroads-v2-variant";
 const VARIANTS = {
-  classic: {style: "current", root: "../hibit-art/classic/", revision: "ck-1-pixel4", buildings: "ck", trees: 12, forestShadow: .52},
+  classic: {style: "current", root: "../hibit-art/classic/", revision: "toy-3", buildings: "ck", trees: 12, forestShadow: .52, smooth: true},
   candyland: {style: "candyland", root: "../hibit-art/candyland/", revision: "cl-2-pixel4", buildings: "cl", forestShadow: .56},
   japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-10-pixel4", buildings: "jp"},
   storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8-pixel4", buildings: "sb", trees: 12, forestShadow: .4},
@@ -79,6 +79,7 @@ export function loadJapaneseArt(name = variant || "japanese") {
         const cell = document.createElement("canvas");
         cell.width = w; cell.height = h;
         cell.getContext("2d").drawImage(sheet, x, y, w, h, 0, 0, w, h);
+        if (spec.smooth) cell.hd = true; // flat vector-style art: draw smoothed, not pixel-doubled
         images[key] = cell;
       }
       decoded[group] = images;

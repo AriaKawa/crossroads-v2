@@ -1,7 +1,7 @@
 // pixel-seasons-v1.js with the Pixel V2 variant module (Japanese, Storybook).
 import {loadArtSheet} from "./load-art-sheet.js";
 import {addition, additionUrl} from "./pixel-additions.js?v=brush-3-seasonal";
-import {japaneseBrushUrl, japaneseSprite} from "./v2-variants.js?v=roster-1";
+import {japaneseBrushUrl, japaneseSprite} from "./v2-variants.js?v=toy-1";
 // Resolve each Pixel V2 slot against the same seasonal catalog used by the pack builder.
 const packRoot = new URL("../hibit-art/seasons/", import.meta.url);
 let loading;
