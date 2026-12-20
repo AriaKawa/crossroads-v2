@@ -8,7 +8,7 @@ const KEY = "crossroads-v2-variant";
 const VARIANTS = {
   classic: {style: "current", root: "../hibit-art/classic/", revision: "ck-1-pixel4", buildings: "ck", trees: 12, forestShadow: .52},
   candyland: {style: "candyland", root: "../hibit-art/candyland/", revision: "cl-2-pixel4", buildings: "cl", forestShadow: .56},
-  japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-9-pixel4", buildings: "jp"},
+  japanese: {style: "japanese2", root: "../hibit-art/japanese/", revision: "kawara-10-pixel4", buildings: "jp"},
   storybook: {style: "storybook-hollow2", root: "../hibit-art/storybook/", revision: "sb-8-pixel4", buildings: "sb", trees: 12, forestShadow: .4},
   country: {style: "country", root: "../hibit-art/country/", revision: "ct-4-pixel4", buildings: "ct"},
   cyberpunk: {style: "cyberpunk", root: "../hibit-art/cyberpunk/", revision: "cp-6-pixel4", buildings: "cp"},
