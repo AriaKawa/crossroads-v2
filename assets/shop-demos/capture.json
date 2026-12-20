@@ -71,7 +71,7 @@
     "style": "current",
     "season": 1,
     "file": "classic-ck1-spring.webm",
-    "revision": "toy-2",
+    "revision": "toy-3",
     "width": 1280,
     "height": 960,
     "codec": "VP9",
@@ -81,14 +81,14 @@
     "seconds": 12,
     "seed": 31632,
     "statesHash": "d19d65d73e6568cb6ee250744675ea37d41d44439646e527a4a0d98572645220",
-    "sha256": "176f8c6eb4c8db87d85a7e3a758413c6d790bfe2389122623cf12e2c726d2c28",
+    "sha256": "318826050cd049738233a8d9a16d6869da0e1f02c199b41b675f0a88ed41d61c",
     "reference": "850cc17 simulation"
   },
   {
     "style": "current",
     "season": 2,
     "file": "classic-ck1-summer.webm",
-    "revision": "toy-2",
+    "revision": "toy-3",
     "width": 1280,
     "height": 960,
     "codec": "VP9",
@@ -98,14 +98,14 @@
     "seconds": 12,
     "seed": 31632,
     "statesHash": "5d7d499a9d32edf22ef7f04ee5610f5cff80ee446d5c54530b854ad17af8ec56",
-    "sha256": "3f12635649b039f27759d792f8b53ee8fe51425486a2a6b253f9768690f30a40",
+    "sha256": "18fdc5a34c8907ee7e7c5366d0d35914043bfdcce8a1451df49950afd6e2582b",
     "reference": "850cc17 simulation"
   },
   {
     "style": "current",
     "season": 3,
     "file": "classic-ck1-autumn.webm",
-    "revision": "toy-2",
+    "revision": "toy-3",
     "width": 1280,
     "height": 960,
     "codec": "VP9",
@@ -115,14 +115,14 @@
     "seconds": 12,
     "seed": 31632,
     "statesHash": "4468a76e0ea363cca88bd9a8f29e51ca1b000df6a97edbf0cb468de5cd9d6632",
-    "sha256": "51f4bba1a549d63dfdbb67df93eafeec85dd28b6a42172aa4e1318b46b8cba23",
+    "sha256": "8a6b131f61e25edfb20d186d75585a4c840fa7a215f0262c45086e7bb1bb7254",
     "reference": "850cc17 simulation"
   },
   {
     "style": "current",
     "season": 4,
     "file": "classic-ck1-winter.webm",
-    "revision": "toy-2",
+    "revision": "toy-3",
     "width": 1280,
     "height": 960,
     "codec": "VP9",
@@ -132,7 +132,7 @@
     "seconds": 12,
     "seed": 31632,
     "statesHash": "31beff1e9ffa22b19af95eb75970e76d5d5cc3120a046b8edaa2cb83fb13380d",
-    "sha256": "ed15ae901d40c70c8d7122b0bf00641b0a8432c96b7cd48b136be8a84c14ce98",
+    "sha256": "b82b2c9f299166ebc13c5ac7e99b2f041e6e15070f14f28daacb2576f36e5d91",
     "reference": "850cc17 simulation"
   },
   {

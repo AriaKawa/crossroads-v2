@@ -128,7 +128,7 @@ def tree(c, kind, cx, by, k, season, v=0):
 def tree_sprite(kind, season, w, h, k, v=0, outline=None, by=None):
     c = Canvas(w, h)
     tree(c, kind, w / 2, by if by is not None else h - 5 * k - 1, k, season, v)
-    return c.finish(outline or max(1.3, 3.6 * k))
+    return c.finish(outline or max(0.9, 2.0 * k))
 
 
 # Village trees (redwood-0..11, drawn at the forest's scale) and the forest atlas.
@@ -174,7 +174,7 @@ def forest_atlas(season):
             else:
                 c = Canvas(128, 140)
                 prop(c, ["rock", "bush", "flowers", "stump"][col], 64, 134, 1.25, season)
-                img = c.finish(3.4)
+                img = c.finish(1.9)
             sheet.alpha_composite(img, (col * 128, row * 140))
     return sheet
 
@@ -253,7 +253,7 @@ def rockbed(season):
         top = P["snow"] if season == "Winter" else cap
         c.clip_shade(lambda d, k, cx=cx, cy=cy, rx=rx, ry=ry: d.ellipse(
             [(cx - rx * .8) * k, (cy - ry * 1.1) * k, (cx + rx * .6) * k, (cy + ry * .15) * k], fill=255), top)
-    stones = c.finish(outline=1.4)
+    stones = c.finish(outline=1.0)
     img.alpha_composite(stones)
     return img
 
@@ -287,7 +287,7 @@ def lamp():
     c.polygon([(14, 22), (46, 22), (40, 44), (20, 44)], P["gold"], line=True)
     c.polygon([(30, 22), (46, 22), (40, 44), (30, 44)], tone(P["gold"], 1))
     c.polygon([(10, 22), (30, 8), (50, 22)], P["black"])
-    return c.finish(3.2)
+    return c.finish(1.8)
 
 
 def flowers(season):
@@ -298,7 +298,7 @@ def flowers(season):
     for i, (dx, dy) in enumerate(((-26, -10), (-12, -20), (4, -12), (20, -20), (30, -8), (-2, -2))):
         c.circle(45 + dx, 54 + dy, 7, cols[i % 3])
         c.circle(45 + dx, 54 + dy, 2.4, P["gold"] if cols[i % 3] != P["mustard"] else P["orange"])
-    return c.finish(3.2)
+    return c.finish(1.8)
 
 
 def crop(stage):
@@ -319,7 +319,7 @@ def crop(stage):
             c.ellipse(x, by - hts - 6, 9, 12, P["gold"] if stage == 3 else (214, 196, 96), line=True)
         if stage == 3:
             c.rect(x - 9, by - hts * .45, x + 9, by - hts * .45 + 5, P["wood"])
-    return c.finish(3.2)
+    return c.finish(1.8)
 
 
 def bushes(kind, winter=False):
@@ -331,7 +331,7 @@ def bushes(kind, winter=False):
         fruit = P["red"] if kind == "berries" else P["orange"]
         for x, y in ((24, 54), (40, 66), (90, 50), (104, 64), (58, 38), (74, 50), (62, 58)):
             c.circle(x, y, 5, fruit)
-    return c.finish(3.4)
+    return c.finish(1.9)
 
 
 def undergrowth(season="Summer"):
@@ -342,7 +342,7 @@ def undergrowth(season="Summer"):
         a, b = CROWNS[season][2], CROWNS[season][1]
     crown(c, 28, 44, 20, 18, a)
     crown(c, 52, 46, 18, 16, b)
-    return c.finish(3.2)
+    return c.finish(1.8)
 
 
 def bench_model():
@@ -387,7 +387,7 @@ def peg(job, ref):
         c.rect(14.5, 26, 45.5, 30, hat)
     c.circle(25, 38, 1.8, P["black"])
     c.circle(35, 38, 1.8, P["black"])
-    return fit(c.finish(3.4), ref)
+    return fit(c.finish(1.9), ref)
 
 
 def fence_atlas():

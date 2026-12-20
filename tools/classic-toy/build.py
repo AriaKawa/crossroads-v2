@@ -139,7 +139,7 @@ def main():
     sh["strawberryWinter"] = S.fit(S.bushes("young", winter=True), base["strawberryWinter"])
     bench = S.bench_model()
     for view, key in (("S", "bench"), ("E", "benchE"), ("N", "benchN"), ("W", "benchW")):
-        sh[key] = S.fit(render(bench, view, 160, outline=3.2, inner=1.5), base[key])
+        sh[key] = S.fit(render(bench, view, 160, outline=1.8, inner=0.9), base[key])
     # villagers
     for job in S.JOB:
         ref = Image.open(ART / "worker" / ("worker-%s-body.png" % job)).convert("RGBA")
@@ -155,7 +155,7 @@ def main():
     c = Canvas(160, 140)
     S.tree(c, "round", 52, 134, .9, "Summer", 0)
     S.tree(c, "pine", 112, 134, .85, "Summer")
-    sh["ui-tile-forest"] = ui_tile(c.finish(3.2))
+    sh["ui-tile-forest"] = ui_tile(c.finish(1.8))
     c = Canvas(160, 100)
     import models
     from kit import Model

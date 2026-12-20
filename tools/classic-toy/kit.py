@@ -171,7 +171,7 @@ def _normal(v):
     return n / ln if ln > 1e-12 else n
 
 
-def render(model, view="S", scale=160.0, winter=False, outline=3.6, inner=1.7, center=None):
+def render(model, view="S", scale=160.0, winter=False, outline=2.0, inner=1.0, center=None):
     """Renders the model. Returns an RGBA image cropped to the opaque bounds plus 2 px."""
     rot = math.radians(VIEW_ROT[view])
     c, s = math.cos(rot), math.sin(rot)
@@ -326,7 +326,7 @@ class Canvas:
         self.m.ellipse(box, fill=255)
         self.l.ellipse(box, fill=0)
         if line:
-            self.l.ellipse(box, outline=255, width=max(1, int(SS * .9)))
+            self.l.ellipse(box, outline=255, width=max(1, int(SS * .6)))
 
     def circle(self, cx, cy, r, color, line=False):
         self.ellipse(cx, cy, r, r, color, line)
@@ -337,7 +337,7 @@ class Canvas:
         self.m.polygon(p, fill=255)
         self.l.polygon(p, fill=0)
         if line:
-            self.l.line(p + [p[0]], fill=255, width=max(1, int(SS * .9)), joint="curve")
+            self.l.line(p + [p[0]], fill=255, width=max(1, int(SS * .6)), joint="curve")
 
     def rect(self, x0, y0, x1, y1, color, line=False):
         self.polygon([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], color, line)
@@ -351,7 +351,7 @@ class Canvas:
             self.d.ellipse([x - r, y - r, x + r, y + r], fill=color)
             self.m.ellipse([x - r, y - r, x + r, y + r], fill=255)
 
-    def line(self, pts, width=0.9):
+    def line(self, pts, width=0.6):
         self.l.line(self._s(pts), fill=255, width=max(1, int(width * SS)))
 
     def clip_shade(self, shape, color):
