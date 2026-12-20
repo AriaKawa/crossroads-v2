@@ -164,9 +164,9 @@
     "seconds": 12,
     "seed": 31632,
     "statesHash": "5d7d499a9d32edf22ef7f04ee5610f5cff80ee446d5c54530b854ad17af8ec56",
-    "sha256": "ac6de97a5215eebf95ded7e713857381d25923e0c6382362911e87af49b7e471",
+    "sha256": "2ffd24ddafe512fdb467b239792fcf301f19919dfe0219878a204a0138cca88d",
     "reference": "850cc17 simulation",
-    "revision": "pixel-4",
+    "revision": "kawara-10",
     "bitrate": 5600000
   },
   {
