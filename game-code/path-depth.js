@@ -7,10 +7,6 @@ const meadow = {
 const snow = {
   verge: "#a0a99aaa", lip: "#d9debd", face: "#8b7b63", edge: "#b0a481", shade: "72,51,28"
 };
-// Styles whose winter ground is not white-green: banks in their own snow.
-const snowThemes = {
-  candyland: {verge: "#c8b2c6aa", lip: "#f6eef6", face: "#b88e9c", edge: "#dcc2cc", shade: "96,36,45"}
-};
 const themes = {
   future: {
     verge: "#41653477", lip: "#a7cd74", face: "#647968", edge: "#9daea1",
@@ -47,7 +43,7 @@ export function pathFloor(path, size) {
 export function paintPathBanks(ctx, paths, view, season, style, light, road, grass, makeTurf) {
   const {s: size, bx, by} = view;
   const winter = season === "Winter";
-  const colors = winter ? snowThemes[style] || snow : themes[style] || meadow;
+  const colors = winter ? snow : themes[style] || meadow;
   const depth = Math.max(1, size * .055);
   const floors = paths.map(({floor, width}) => ({path: floor, width}));
 
